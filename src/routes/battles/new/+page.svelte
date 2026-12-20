@@ -27,7 +27,7 @@
 <form
 	method="POST"
 	enctype="multipart/form-data"
-	class="stack form"
+	class="form"
 	use:enhance={({ formData, cancel }) => {
 		if (!ready) return cancel();
 		slots.forEach((sl, i) => {
@@ -72,11 +72,13 @@
 		</div>
 	</div>
 
-	<label class="sell">
-		<input type="checkbox" name="sell" />
-		<span><strong>Sell {rounds > 1 ? 'these beats' : 'this beat'} too</strong> — list {rounds > 1 ? 'them' : 'it'} as exclusives in the store. You'll set prices and upload full files next. Buyers can check out once the battle ends.</span>
-	</label>
-	<CopyrightNotice />
+	<div class="finish">
+		<label class="sell">
+			<input type="checkbox" name="sell" />
+			<span><strong>Sell {rounds > 1 ? 'these beats' : 'this beat'} too</strong> — list {rounds > 1 ? 'them' : 'it'} as exclusives in the store. You'll set prices and upload full files next. Buyers can check out once the battle ends.</span>
+		</label>
+		<CopyrightNotice />
+	</div>
 
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
 	<button class="primary" disabled={!ready || busy}>{busy ? 'Uploading…' : rounds > 1 ? `Post ${fmt.label.toLowerCase()}` : 'Post battle'}</button>
@@ -87,17 +89,22 @@
 	.sell strong { color: var(--paper); }
 	.sell input { width: 20px; height: 20px; accent-color: var(--pink); flex: none; margin-top: 2px; }
 	.kicker { margin: 8px 0 10px; }
-	.headline { font-size: clamp(3.2rem, 16vw, 5.5rem); line-height: 0.9; }
+	.headline { font-size: clamp(3.2rem, 16vw, 5.5rem); line-height: 0.9; margin: 0; }
 	.headline span { color: var(--pink); }
-	.lede { margin: 0 0 20px; }
-	.form button.primary { width: 100%; }
-	.lab { display: block; font-family: var(--mono); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+	.lede { margin: 12px 0 28px; }
+	/* One even rhythm between sections (the shared .stack spacing was too tight and got overridden). */
+	.form { display: grid; gap: 26px; }
+	.form > * { margin: 0; min-width: 0; }
+	.finish { display: grid; gap: 16px; padding-top: 22px; border-top: 1.5px dashed var(--line-2); }
+	.form button.primary { width: 100%; min-height: 54px; }
+	.lab { display: block; font-family: var(--mono); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+	.form label[for='title'] { margin-bottom: 10px; }
 	.hours { display: flex; gap: 8px; flex-wrap: wrap; }
 	.fmt-note { margin: 8px 0 0; }
 	.hour { position: relative; margin: 0; cursor: pointer; }
 	.hour input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 	.hour span {
-		display: block; padding: 8px 18px 6px; border: 1.5px solid var(--line-2); border-radius: var(--radius);
+		display: block; padding: 9px 18px 7px; border: 1.5px solid var(--line-2); border-radius: var(--radius); line-height: 1;
 		font-size: 1.3rem; color: var(--dim); letter-spacing: 0.04em;
 	}
 	.hour input:checked + span { background: var(--paper); border-color: var(--paper); color: var(--ink); }
