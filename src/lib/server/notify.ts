@@ -313,9 +313,9 @@ export function notifySale(db: D1Database, orderId: string) {
 	later(async () => {
 		const o = await db
 			.prepare(
-				`SELECT o.id, o.buyer_id, o.seller_id, o.amount_cents, o.seller_net_cents, o.includes_stems, b.title, b.id AS battle_id,
+				`SELECT o.id, o.buyer_id, o.seller_id, o.amount_cents, o.seller_net_cents, o.includes_stems, COALESCE(l.title, b.title) AS title, b.id AS battle_id,
 				        bu.username AS buyer, se.username AS seller
-				 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id
+				 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id
 				 JOIN users bu ON bu.id = o.buyer_id JOIN users se ON se.id = o.seller_id WHERE o.id = ?`
 			)
 			.bind(orderId)

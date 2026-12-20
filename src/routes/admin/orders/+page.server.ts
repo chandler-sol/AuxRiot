@@ -20,8 +20,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const rows = await env.DB.prepare(
 		`SELECT o.id, o.status, o.amount_cents, o.tax_cents, o.platform_fee_cents, o.processing_fee_cents, o.seller_net_cents, o.includes_stems,
 		        o.created_at, o.paid_at, o.first_download_at, o.delivered_at, o.files_available_at, o.blocked_at, o.block_deadline, o.block_note, o.refund_fault, o.download_count, o.refunded_at, o.refund_reason, o.dispute_status, o.disputed_at,
-		        o.buyer_legal_name, b.id AS battle_id, b.title, bu.username AS buyer, se.username AS seller
-		 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id
+		        o.buyer_legal_name, b.id AS battle_id, COALESCE(l.title, b.title) AS title, bu.username AS buyer, se.username AS seller
+		 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id
 		 JOIN users bu ON bu.id = o.buyer_id JOIN users se ON se.id = o.seller_id
 		 WHERE ${where} ORDER BY o.created_at DESC LIMIT 200`
 	)
@@ -84,8 +84,8 @@ export const actions: Actions = {
 		const env = getEnv();
 		const id = String((await request.formData()).get('order_id') ?? '');
 		const o = await env.DB.prepare(
-			`SELECT o.id, o.status, o.blocked_at, o.includes_stems, l.stems_key, b.title, u.email FROM orders o JOIN listings l ON l.id = o.listing_id
-			 JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = o.buyer_id WHERE o.id = ?`
+			`SELECT o.id, o.status, o.blocked_at, o.includes_stems, l.stems_key, COALESCE(l.title, b.title) AS title, u.email FROM orders o JOIN listings l ON l.id = o.listing_id
+			 LEFT JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = o.buyer_id WHERE o.id = ?`
 		)
 			.bind(id)
 			.first<{ id: string; status: string; blocked_at: number | null; includes_stems: number; stems_key: string | null; title: string; email: string }>();

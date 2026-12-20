@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import StoreFileUpload from '#lib/components/StoreFileUpload.svelte';
 	import SellerAgreement from '#lib/components/SellerAgreement.svelte';
+	import Player from '#lib/components/Player.svelte';
 	import { money, money2, splitSale } from '#lib/store.ts';
 	import type { PageProps } from './$types';
 
@@ -55,14 +56,18 @@
 
 <svelte:head><title>Sell your beat · AuxRiot</title></svelte:head>
 
-<p class="mono muted kicker"><a href="/battles/{data.battle.id}">← "{data.battle.title}"</a></p>
+{#if data.battle.standalone}
+	<p class="mono muted kicker"><a href="/store/{l.id}">← View the beat page</a></p>
+{:else}
+	<p class="mono muted kicker"><a href="/battles/{data.battle.id}">← "{data.battle.title}"</a></p>
+{/if}
 <h1 class="headline">Sell this <span>beat.</span></h1>
 {#if data.battle.rounds > 1}<p class="mono roundtag">Round {data.battle.round} of {data.battle.rounds} · each beat in the set sells on its own</p>{/if}
 <p class="status mono" class:on={l.status === 'listed'}>{STATUS[l.status] ?? l.status}</p>
 
 <div class="explain">
 	{#if !data.seller.payoutsOn}<p class="payoutnote"><strong>Set up payouts</strong> so buyers can check out — Stripe pays you weekly on Mondays. <a href="/settings/payouts">Set up payouts →</a></p>{/if}
-	<p><strong>Exclusive only.</strong> One buyer gets the beat, then it's off the market for good. The battle stays up with a SOLD stamp.</p>
+	<p><strong>Exclusive only.</strong> One buyer gets the beat, then it's off the market for good.{data.battle.standalone ? ' Its preview stays up with a SOLD stamp.' : ' The battle stays up with a SOLD stamp.'}</p>
 	<p class="small muted"><a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a> · version 5 · <a href="/store/faq">Store FAQ</a></p>
 	<p class="small muted">
 		{#if data.battle.buyOpen}
@@ -82,6 +87,20 @@
 	<p class="muted">This beat {l.status === 'sold' ? 'has been sold' : 'was removed'} and can't be edited.</p>
 {:else}
 	<form method="POST" action="?/save" class="stack" use:enhance={keep}>
+		{#if data.battle.standalone}
+			<section class="card stack">
+				<h2>The beat</h2>
+				<div>
+					<label for="title">Title</label>
+					<input id="title" name="title" type="text" minlength="2" maxlength="80" required value={data.battle.title} />
+				</div>
+				{#if data.preview}
+					<Player src={data.preview.src} peaks={data.preview.peaks} durationMs={data.preview.durationMs} name={data.battle.title} accent="#ff3d7f" variant="compact" />
+					<p class="small muted">Public preview: {data.preview.mode === 'full' ? 'the full beat' : `the first ${data.preview.mode === '120' ? '2:00' : data.preview.mode === '60' ? '1:00' : '30 seconds'}`}. Anyone can hear this on the store; the files below stay private until someone buys.</p>
+				{/if}
+			</section>
+		{/if}
+
 		<section class="card stack">
 			<h2>Price</h2>
 			<div class="two">
@@ -221,7 +240,7 @@
 						<dt>Files</dt><dd>{l.file ? `${l.file.name} (${(l.file.format ?? '').toUpperCase()}${l.tagged ? ', tagged' : ', untagged'})` : 'not uploaded yet'}{l.stems ? ` + stems ${l.stems.name}` : ''}</dd>
 						<dt>Packages</dt><dd>Exclusive {price ? `$${price}` : '—'}{stems ? ` · Exclusive + Stems $${stems}` : ''}</dd>
 						<dt>Your net</dt><dd>{ex ? money2(ex.netCents) : '—'}{st ? ` · ${money2(st.netCents)} with stems` : ''}</dd>
-						<dt>Preview</dt><dd>The 2:00 battle version (stays public with a SOLD mark)</dd>
+						<dt>Preview</dt><dd>{data.battle.standalone ? `${data.preview?.mode === 'full' ? 'Full beat' : `First ${data.preview?.mode === '120' ? '2:00' : data.preview?.mode === '60' ? '1:00' : '30 seconds'}`} (stays public with a SOLD mark)` : 'The 2:00 battle version (stays public with a SOLD mark)'}</dd>
 					</dl>
 					<p class="small muted">Read the full <a href="/store/license" target="_blank">Exclusive Beat License</a> and <a href="/store/terms" target="_blank">Store Terms</a>. Save and fix anything before signing.</p>
 				</div>

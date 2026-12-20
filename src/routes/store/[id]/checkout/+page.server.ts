@@ -24,13 +24,13 @@ export const load: PageServerLoad = async ({ params, locals, url, request }) => 
 	if (item.buy !== 'buy') redirect(303, `/store/${params.id}`);
 	const legal = await env.DB.prepare('SELECT legal_name FROM users WHERE id = ?').bind(locals.user.id).first<{ legal_name: string | null }>();
 	const l = await env.DB.prepare(
-		`SELECT entry_id, producer_signature, producer_signed_at, producer_capacity, producer_entity, producer_credit, producer_acceptance_id, listing_version,
+		`SELECT entry_id, preview_key, producer_signature, producer_signed_at, producer_capacity, producer_entity, producer_credit, producer_acceptance_id, listing_version,
 		        rights_schedule, file_name, file_size, file_format, tagged, stems_name
 		 FROM listings WHERE id = ?`
 	)
 		.bind(params.id)
 		.first<{
-			entry_id: string; producer_signature: string | null; producer_signed_at: number | null; producer_capacity: string | null; producer_entity: string | null;
+			entry_id: string | null; preview_key: string | null; producer_signature: string | null; producer_signed_at: number | null; producer_capacity: string | null; producer_entity: string | null;
 			producer_credit: string | null; producer_acceptance_id: string | null; listing_version: number; rights_schedule: string | null;
 			file_name: string | null; file_size: number | null; file_format: string | null; tagged: number; stems_name: string | null;
 		}>();
@@ -56,7 +56,7 @@ export const load: PageServerLoad = async ({ params, locals, url, request }) => 
 			rights: rightsText(parseRights(l.rights_schedule)),
 			file: fileLine(l.file_name, l.file_format, !!l.tagged, l.file_size),
 			stemsFile: l.stems_name,
-			previewId: `entry ${l.entry_id}`
+			previewId: l.entry_id ? `entry ${l.entry_id}` : `preview ${l.preview_key}`
 		}
 	};
 };

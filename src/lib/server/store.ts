@@ -23,8 +23,8 @@ export async function storeSettings(db: D1Database) {
 
 export type ListingRow = {
 	id: string;
-	battle_id: string;
-	entry_id: string;
+	battle_id: string | null; // null = standalone beat (didn't battle)
+	entry_id: string | null;
 	seller_id: string;
 	status: string;
 	price_cents: number | null;
@@ -52,6 +52,11 @@ export type ListingRow = {
 	producer_capacity: string | null;
 	rights_schedule: string | null;
 	producer_acceptance_id: string | null;
+	title: string | null;
+	preview_key: string | null;
+	preview_peaks: string | null;
+	preview_duration_ms: number | null;
+	preview_mode: string | null;
 	buyer_id: string | null;
 	sold_at: number | null;
 	created_at: number;
@@ -69,8 +74,11 @@ export async function getOrCreateListing(db: D1Database, battleId: string, userI
 	if (existing) return existing;
 	const now = Date.now();
 	await db
-		.prepare(`INSERT OR IGNORE INTO listings (id, battle_id, entry_id, seller_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'draft', ?, ?)`)
-		.bind(newId(), battleId, entry.id, userId, now, now)
+		.prepare(
+			`INSERT OR IGNORE INTO listings (id, battle_id, entry_id, seller_id, status, title, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, 'draft', (SELECT title FROM battles WHERE id = ?), ?, ?)`
+		)
+		.bind(newId(), battleId, entry.id, userId, battleId, now, now)
 		.run();
 	return db.prepare('SELECT * FROM listings WHERE entry_id = ?').bind(entry.id).first<ListingRow>();
 }

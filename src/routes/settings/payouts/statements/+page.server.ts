@@ -12,8 +12,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const rows = await getEnv()
 		.DB.prepare(
 			`SELECT o.id, o.status, o.amount_cents, o.list_price_cents, o.discount_cents, o.tax_cents, o.platform_fee_cents, o.processing_fee_cents, o.seller_net_cents,
-			        o.paid_at, o.refunded_at, o.refund_reason, o.refund_breakdown, o.includes_stems, b.title
-			 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id
+			        o.paid_at, o.refunded_at, o.refund_reason, o.refund_breakdown, o.includes_stems, COALESCE(l.title, b.title) AS title
+			 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id
 			 WHERE o.seller_id = ? AND o.paid_at IS NOT NULL ORDER BY o.paid_at DESC LIMIT 1000`
 		)
 		.bind(locals.user.id)

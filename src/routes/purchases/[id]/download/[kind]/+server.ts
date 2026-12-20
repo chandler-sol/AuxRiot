@@ -21,8 +21,8 @@ export const GET: RequestHandler = async ({ params, locals, url, platform }) => 
 		redirect(303, `/login?next=${encodeURIComponent(url.pathname)}`);
 	}
 	const o = await env.DB.prepare(
-		`SELECT o.id, o.status, o.paid_at, o.includes_stems, o.blocked_at, o.block_note, l.file_key, l.file_name, l.file_format, l.stems_key, l.stems_name, b.title
-		 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id
+		`SELECT o.id, o.status, o.paid_at, o.includes_stems, o.blocked_at, o.block_note, l.file_key, l.file_name, l.file_format, l.stems_key, l.stems_name, COALESCE(l.title, b.title) AS title
+		 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id
 		 WHERE o.id = ? AND (o.buyer_id = ? OR ?)`
 	)
 		.bind(params.id, locals.user?.id ?? '', signed ? 1 : 0)

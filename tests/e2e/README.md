@@ -14,6 +14,7 @@ and every night; a failure stops the deploy and GitHub emails you.
 | `04-social` | @tag autocomplete, links, 5-tag limit, comment notifications merging; the bell; verified badge, crew link signup, join/leave |
 | `05-store` | Store section on finished battles, payouts gate, paid order via signed Stripe webhook, SOLD, downloads, license escaping, refund guard, abandoned checkout, chargebacks |
 | `06-admin` | Users list fits a phone, one-tap verify, give credits; test lab builds and fast-forwards a battle |
+| `11-standalone` | Sell a beat that never battled: preview length, editor, sign, Fresh badge, All/Battled/Fresh filter, search |
 
 Stripe itself is never called: payments arrive as signed webhook events, the same
 way Stripe sends them.

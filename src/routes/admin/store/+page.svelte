@@ -113,7 +113,7 @@
 		{@const warn = flag(l.price_cents)}
 		<li>
 			<div class="top">
-				<a class="display t" href="/battles/{l.battle_id}">{l.title}</a>
+				<a class="display t" href={l.battle_id ? `/battles/${l.battle_id}` : `/store/${l.id}`}>{l.title}</a>
 				<span class="display p">{money(l.price_cents) || '—'}</span>
 			</div>
 			<p class="mono meta">

@@ -29,13 +29,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 	const l = await db
 		.prepare(
-			`SELECT l.id, l.seller_id, l.status, l.price_cents, b.title, b.id AS battle_id, u.username
-			 FROM listings l JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = l.seller_id WHERE l.id = ?`
+			`SELECT l.id, l.seller_id, l.status, l.price_cents, COALESCE(l.title, b.title) AS title, b.id AS battle_id, u.username
+			 FROM listings l LEFT JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = l.seller_id WHERE l.id = ?`
 		)
 		.bind(listingId)
-		.first<{ id: string; seller_id: string; status: string; price_cents: number | null; title: string; battle_id: string; username: string }>();
+		.first<{ id: string; seller_id: string; status: string; price_cents: number | null; title: string; battle_id: string | null; username: string }>();
 	if (!l || l.status === 'removed') error(404, 'Beat not found');
-	if (l.seller_id === locals.user.id) redirect(303, `/battles/${l.battle_id}`);
+	if (l.seller_id === locals.user.id) redirect(303, l.battle_id ? `/battles/${l.battle_id}` : `/store/${l.id}`);
 	const existing = await db.prepare('SELECT id FROM conversations WHERE listing_id = ? AND buyer_id = ?').bind(l.id, locals.user.id).first<{ id: string }>();
 	if (existing) redirect(303, `/messages/${existing.id}`);
 	return { kind: 'listing' as const, listing: { id: l.id, title: l.title, battleId: l.battle_id, producer: l.username, price: money(l.price_cents) }, service: null, verified: locals.user.emailVerified };

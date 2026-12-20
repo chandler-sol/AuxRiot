@@ -41,7 +41,7 @@
 {/if}
 
 {#if data.listing}
-	<a class="ctx" href="/battles/{data.listing.battle_id}#buy">
+	<a class="ctx" href={data.listing.battle_id ? `/battles/${data.listing.battle_id}#buy` : `/store/${data.listing.id}`}>
 		<span class="mono small">{data.role === 'buyer' ? 'About' : 'Asking about your beat'}</span>
 		<span class="display">"{data.listing.title}"</span>
 		<span class="mono small">

@@ -18,13 +18,13 @@
 				<Avatar username={item.seller.username} avatarKey={item.seller.avatarKey} color={item.seller.color} size={26} />@{item.seller.username}
 			</a>
 		{/if}
-		{#if item.won}<span class="won mono">★ Battle winner</span>{/if}
+		{#if item.won}<span class="won mono">★ Battle winner</span>{:else if item.battled}<span class="tag mono">⚔ Battled</span>{:else}<span class="tag mono fresh">Fresh</span>{/if}
 	</div>
 	<a class="title display" href="/store/{item.id}">{item.title}{#if item.rounds > 1}<span class="mono rnd"> · round {item.round}</span>{/if}</a>
 	{#if meta.length || item.moods.length}
 		<p class="meta mono">{meta.join(' · ')}{#if item.moods.length}<span class="moods">{meta.length ? ' · ' : ''}{item.moods.join(' / ')}</span>{/if}</p>
 	{/if}
-	<Player variant="compact" src={item.preview.src} peaks={item.preview.peaks} durationMs={item.preview.durationMs} name="Preview" accent={item.color} previewSeconds={30} />
+	<Player variant="compact" src={item.preview.src} peaks={item.preview.peaks} durationMs={item.preview.durationMs} name="Preview" accent={item.color} previewSeconds={item.previewSeconds ?? undefined} />
 	<div class="buy">
 		<div class="prices">
 			<span class="price display">{money(item.priceCents)}</span>
@@ -50,6 +50,8 @@
 	.seller { display: inline-flex; align-items: center; gap: 8px; color: var(--paper); text-decoration: none; }
 	.seller:hover { color: var(--pink); }
 	.won { color: var(--warn); font-size: 0.62rem; }
+	.tag { color: var(--dim); font-size: 0.62rem; letter-spacing: 0.06em; }
+	.tag.fresh { color: var(--c); }
 	.title { font-size: 1.6rem; line-height: 1; color: var(--paper); text-decoration: none; overflow-wrap: anywhere; }
 	.title:hover { color: var(--c); }
 	.meta { margin: 0; color: var(--dim); font-weight: 400; font-size: 0.66rem; }

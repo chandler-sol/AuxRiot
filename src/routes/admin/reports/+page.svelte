@@ -134,7 +134,7 @@
 				<blockquote class:gone={q.hidden}>
 					<p>{q.body}</p>
 					{#if q.answer}<p class="small muted">Answer: {q.answer}</p>{/if}
-					<footer class="mono small">Public question on <a href="/battles/{q.battleId}#buy">"{q.title}"</a> · {ago(q.createdAt, data.now)}{q.hidden ? ' · removed' : ''}</footer>
+					<footer class="mono small">Public question on <a href={q.battleId ? `/battles/${q.battleId}#buy` : `/store/${q.listingId}`}>"{q.title}"</a> · {ago(q.createdAt, data.now)}{q.hidden ? ' · removed' : ''}</footer>
 				</blockquote>
 				{#if data.status === 'open' && !q.hidden}
 					<form method="POST" action="?/hideQuestion" use:enhance={keep}><input type="hidden" name="id" value={q.id} /><button class="primary">Remove question</button></form>

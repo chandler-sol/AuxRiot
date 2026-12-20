@@ -15,7 +15,7 @@
 		for (const [k, v] of new FormData(form)) if (v && !(k === 'sort' && v === 'newest')) p.set(k, String(v));
 		goto(`/store${p.size ? `?${p}` : ''}`, { reset: false });
 	}
-	const active = $derived([f.genre, f.key, f.bpmMin, f.bpmMax, f.maxPrice, f.stemsOnly].filter(Boolean).length);
+	const active = $derived([f.type, f.genre, f.key, f.bpmMin, f.bpmMax, f.maxPrice, f.stemsOnly].filter(Boolean).length);
 </script>
 
 <svelte:head><title>Beat store · AuxRiot</title></svelte:head>
@@ -24,7 +24,7 @@
 	<p class="mono kicker">The store — exclusives only</p>
 	<h1 class="headline">Beats that <span>battled.</span></h1>
 	<p class="sub">One buyer per beat. When it sells, it's gone — and the battle gets a SOLD stamp.</p>
-	<p class="mono small links"><a href="/store/faq">Store FAQ</a> · <a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a></p>
+	<p class="mono small links"><a href="/store/faq">Store FAQ</a> · <a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a> · <a class="sell" href="/sell/new">+ Sell a beat</a></p>
 </section>
 
 <nav class="tabs" data-sveltekit-noscroll>
@@ -44,6 +44,11 @@
 					<option value="price_high">Price: high to low</option>
 				</select>
 				<button type="button" class="ftoggle" onclick={() => (showFilters = !showFilters)}>Filters{active ? ` · ${active}` : ''}</button>
+			</div>
+			<div class="type" role="radiogroup" aria-label="Battled or not">
+				{#each [['', 'All'], ['battled', '⚔ Battled'], ['fresh', 'Fresh']] as [v, label] (v)}
+					<label class="seg" class:on={f.type === v}><input type="radio" name="type" value={v} checked={f.type === v} onchange={nav} />{label}</label>
+				{/each}
 			</div>
 			<div class="more" class:open={showFilters || active > 0}>
 				<select name="genre" value={f.genre} onchange={nav} aria-label="Genre">
@@ -104,6 +109,12 @@
 	.layout { display: grid; gap: 22px; }
 	@media (min-width: 1000px) { .layout { grid-template-columns: 1fr 280px; align-items: start; } }
 	.filters { display: grid; gap: 8px; margin-bottom: 14px; }
+	.type { display: flex; gap: 6px; flex-wrap: wrap; }
+	.seg { font-family: var(--mono); font-size: 0.72rem; padding: 7px 12px; border: 1.5px solid var(--line-2); border-radius: 999px; color: var(--dim); cursor: pointer; }
+	.seg.on { border-color: var(--pink); color: var(--paper); }
+	.seg input { position: absolute; opacity: 0; pointer-events: none; }
+	.seg:focus-within { outline: 2px solid var(--pink); outline-offset: 2px; }
+	.sell { color: var(--pink); }
 	.filters .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 	.filters .row input { grid-column: 1 / -1; }
 	@media (min-width: 640px) { .filters .row { grid-template-columns: 1fr auto auto; } .filters .row input { grid-column: auto; } }
