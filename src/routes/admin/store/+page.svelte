@@ -55,6 +55,16 @@
 			<button>Save</button>
 		</form>
 		<p class="small muted">The minimum is advice shown to producers, not a hard block. <strong>Fee increases:</strong> Store Terms §4 promises sellers at least 30 days' notice first, and signed orders keep their agreed fee.</p>
+		<div class="tax" class:on={data.taxOn}>
+			<p class="mono small"><strong>Sales tax at checkout: {data.taxOn ? 'ON' : 'OFF'}</strong></p>
+			<p class="small muted">{data.taxOn
+				? 'Stripe Tax adds sales tax on top of the price wherever you have a registration in Stripe (Tax → Registrations). Buyers see it before paying, and checkout asks for their billing address.'
+				: 'Turn on once your state registration (e.g. NC) is added in Stripe → Tax → Registrations. Until then, no tax is collected.'}</p>
+			<form method="POST" action="?/tax" use:enhance={keep}>
+				<input type="hidden" name="on" value={data.taxOn ? '0' : '1'} />
+				<button class={data.taxOn ? 'ghost' : 'primary'}>{data.taxOn ? 'Turn sales tax off' : 'Turn sales tax on'}</button>
+			</form>
+		</div>
 		<form method="POST" action="?/merchant" class="merchant" use:enhance={keep}>
 			<label for="merchant">Card merchant (shown at checkout and on receipts)</label>
 			<input id="merchant" name="merchant" value={data.merchant.name} maxlength="120" />
@@ -159,4 +169,8 @@
 	.danger { border-color: #ff5a4e; color: #ff5a4e; }
 	.merchant { display: grid; gap: 6px; margin-top: 12px; max-width: 520px; }
 	.merchant button { justify-self: start; }
+	.tax { margin-top: 14px; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: var(--radius); display: grid; gap: 8px; max-width: 520px; }
+	.tax.on { border-color: #7dff9b; }
+	.tax p { margin: 0; }
+	.tax button { justify-self: start; }
 </style>

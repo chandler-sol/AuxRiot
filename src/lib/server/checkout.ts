@@ -26,7 +26,7 @@ const PENDING_HOLD_MS = 7 * 86_400_000;
 /** Store Terms §6: an undelivered order expires 14 calendar days after the files become available. */
 export const DELIVERY_DAYS = 14;
 const DAY = 86_400_000;
-const TAX_KEY = 'store_tax_enabled';
+export const TAX_KEY = 'store_tax_enabled';
 
 type ListingForSale = {
 	id: string; battle_id: string; seller_id: string; status: string; price_cents: number | null; stems_price_cents: number | null;
