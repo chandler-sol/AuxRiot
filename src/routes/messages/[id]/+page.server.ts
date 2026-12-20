@@ -18,9 +18,9 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		db.prepare('SELECT username, avatar_key, color, respect, verified_label FROM users WHERE id = ?').bind(otherId).first<{ username: string; avatar_key: string | null; color: string | null; respect: number; verified_label: string | null }>(),
 		c.listing_id
 			? db
-					.prepare(`SELECT l.status, l.price_cents, l.stems_price_cents, b.title, b.id AS battle_id, b.status AS battle_status FROM listings l JOIN battles b ON b.id = l.battle_id WHERE l.id = ?`)
+					.prepare(`SELECT l.id, l.status, l.price_cents, l.stems_price_cents, COALESCE(l.title, b.title) AS title, b.id AS battle_id, b.status AS battle_status FROM listings l LEFT JOIN battles b ON b.id = l.battle_id WHERE l.id = ?`)
 					.bind(c.listing_id)
-					.first<{ status: string; price_cents: number | null; stems_price_cents: number | null; title: string; battle_id: string; battle_status: string }>()
+					.first<{ id: string; status: string; price_cents: number | null; stems_price_cents: number | null; title: string; battle_id: string | null; battle_status: string | null }>()
 			: null,
 		db
 			.prepare(

@@ -18,7 +18,8 @@ export interface PreparedAudio {
 	trimmed: boolean;
 }
 
-export async function prepareAudio(file: File, onProgress: (stage: string, pct?: number) => void): Promise<PreparedAudio> {
+/** maxSeconds: how long the result may be (battles: 2:00; a standalone beat's preview: up to the full beat). */
+export async function prepareAudio(file: File, onProgress: (stage: string, pct?: number) => void, maxSeconds: number = MAX_SECONDS): Promise<PreparedAudio> {
 	onProgress('Reading file…');
 	const raw = await file.arrayBuffer();
 
@@ -33,8 +34,8 @@ export async function prepareAudio(file: File, onProgress: (stage: string, pct?:
 	}
 
 	const originalDuration = decoded.duration;
-	const trimmed = originalDuration > MAX_SECONDS;
-	const length = Math.min(decoded.length, MAX_SECONDS * SAMPLE_RATE);
+	const trimmed = originalDuration > maxSeconds;
+	const length = Math.min(decoded.length, Math.round(maxSeconds * SAMPLE_RATE));
 	const left = decoded.getChannelData(0).slice(0, length);
 	const right = (decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : decoded.getChannelData(0)).slice(0, length);
 

@@ -71,7 +71,7 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 		? (
 				await db
 					.prepare(
-						`SELECT m.id, m.body, m.hidden, m.off_platform, m.created_at, m.sender_id, m.conversation_id, b.title, b.id AS battle_id
+						`SELECT m.id, m.body, m.hidden, m.off_platform, m.created_at, m.sender_id, m.conversation_id, COALESCE(l.title, b.title) AS title, b.id AS battle_id
 						 FROM messages m JOIN conversations c ON c.id = m.conversation_id
 						 LEFT JOIN listings l ON l.id = c.listing_id LEFT JOIN battles b ON b.id = l.battle_id
 						 WHERE m.id IN (${inList(mIds.length)})`
@@ -97,11 +97,11 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 		? (
 				await db
 					.prepare(
-						`SELECT q.id, q.body, q.answer, q.hidden, q.created_at, q.user_id, b.title, b.id AS battle_id
-						 FROM listing_questions q JOIN listings l ON l.id = q.listing_id JOIN battles b ON b.id = l.battle_id WHERE q.id IN (${inList(qIds.length)})`
+						`SELECT q.id, q.body, q.answer, q.hidden, q.created_at, q.user_id, COALESCE(l.title, b.title) AS title, b.id AS battle_id, q.listing_id
+						 FROM listing_questions q JOIN listings l ON l.id = q.listing_id LEFT JOIN battles b ON b.id = l.battle_id WHERE q.id IN (${inList(qIds.length)})`
 					)
 					.bind(...qIds)
-					.all<{ id: string; body: string; answer: string | null; hidden: number; created_at: number; user_id: string; title: string; battle_id: string }>()
+					.all<{ id: string; body: string; answer: string | null; hidden: number; created_at: number; user_id: string; title: string; battle_id: string | null; listing_id: string }>()
 			).results
 		: [];
 
@@ -142,7 +142,7 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 				})(),
 				question: (() => {
 					const q = g.type === 'question' ? reportedQs.find((x) => x.id === g.id) : null;
-					return q ? { id: q.id, body: q.body, answer: q.answer, hidden: q.hidden, createdAt: q.created_at, title: q.title, battleId: q.battle_id, author: userById[q.user_id] ?? null } : null;
+					return q ? { id: q.id, body: q.body, answer: q.answer, hidden: q.hidden, createdAt: q.created_at, title: q.title, battleId: q.battle_id, listingId: q.listing_id, author: userById[q.user_id] ?? null } : null;
 				})()
 			})),
 		now: Date.now()

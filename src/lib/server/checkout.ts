@@ -29,7 +29,7 @@ const DAY = 86_400_000;
 export const TAX_KEY = 'store_tax_enabled';
 
 type ListingForSale = {
-	id: string; battle_id: string; seller_id: string; status: string; price_cents: number | null; stems_price_cents: number | null;
+	id: string; battle_id: string | null; seller_id: string; status: string; price_cents: number | null; stems_price_cents: number | null;
 	stems_key: string | null; file_key: string | null; held_until: number | null; held_by: string | null;
 	file_name: string | null; file_size: number | null; file_format: string | null; tagged: number; stems_name: string | null;
 	license_version: string | null; producer_signed_at: number | null; producer_signature: string | null; producer_capacity: string | null; producer_entity: string | null;
@@ -65,8 +65,8 @@ export async function startCheckout(
 			`SELECT l.id, l.battle_id, l.seller_id, l.status, l.price_cents, l.stems_price_cents, l.stems_key, l.file_key, l.held_until, l.held_by,
 			        l.file_name, l.file_size, l.file_format, l.tagged, l.stems_name, l.license_version, l.producer_signed_at, l.producer_signature, l.producer_capacity,
 			        l.producer_entity, l.producer_credit, l.producer_acceptance_id, l.listing_version, l.rights_schedule,
-			        b.title, b.status AS battle_status, b.rounds, e.round, u.username AS seller_name, u.stripe_account_id, u.payouts_enabled
-			 FROM listings l JOIN battles b ON b.id = l.battle_id JOIN entries e ON e.id = l.entry_id JOIN users u ON u.id = l.seller_id
+			        COALESCE(l.title, b.title) AS title, b.status AS battle_status, COALESCE(b.rounds, 1) AS rounds, COALESCE(e.round, 1) AS round, u.username AS seller_name, u.stripe_account_id, u.payouts_enabled
+			 FROM listings l LEFT JOIN battles b ON b.id = l.battle_id LEFT JOIN entries e ON e.id = l.entry_id JOIN users u ON u.id = l.seller_id
 			 WHERE l.id = ?`
 		)
 		.bind(listingId)
@@ -158,7 +158,7 @@ export async function startCheckout(
 				metadata: { order_id: orderId, listing_id: l.id },
 				expires_at: Math.floor((now + HOLD_MS) / 1000) + 60,
 				success_url: `${opts.origin}/purchases?order=${orderId}`,
-				cancel_url: `${opts.origin}${opts.returnPath ?? `/battles/${l.battle_id}`}?canceled=${orderId}#buy`
+				cancel_url: `${opts.origin}${opts.returnPath ?? (l.battle_id ? `/battles/${l.battle_id}` : `/store/${l.id}`)}?canceled=${orderId}#buy`
 			},
 			{ idempotencyKey: `checkout:${orderId}` }
 		);
@@ -243,8 +243,8 @@ export async function sendReceipts(env: Env, orderId: string) {
 	const o = await db
 		.prepare(
 			`SELECT o.id, o.amount_cents, o.tax_cents, o.includes_stems, o.paid_at, o.merchant, o.buyer_legal_name, o.receipt_sent_at, o.files_available_at,
-			        b.title, b.rounds, e.round, bu.email AS buyer_email, su.email AS seller_email, su.username AS seller, o.seller_net_cents, o.platform_fee_cents, o.processing_fee_cents
-			 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id JOIN entries e ON e.id = l.entry_id
+			        COALESCE(l.title, b.title) AS title, COALESCE(b.rounds, 1) AS rounds, COALESCE(e.round, 1) AS round, bu.email AS buyer_email, su.email AS seller_email, su.username AS seller, o.seller_net_cents, o.platform_fee_cents, o.processing_fee_cents
+			 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id LEFT JOIN entries e ON e.id = l.entry_id
 			 JOIN users bu ON bu.id = o.buyer_id JOIN users su ON su.id = o.seller_id WHERE o.id = ?`
 		)
 		.bind(orderId)
@@ -459,7 +459,7 @@ export async function markDelivered(db: D1Database, orderId: string) {
 	if (!r.meta.changes) return;
 	await db.prepare(`UPDATE listings SET sold_at = ?, updated_at = ? WHERE id = (SELECT listing_id FROM orders WHERE id = ?) AND status = 'sold'`).bind(now, now, orderId).run();
 	const o = await db
-		.prepare('SELECT o.seller_id, b.title FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id WHERE o.id = ?')
+		.prepare('SELECT o.seller_id, COALESCE(l.title, b.title) AS title FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id WHERE o.id = ?')
 		.bind(orderId)
 		.first<{ seller_id: string; title: string }>();
 	if (o) await notify(db, { userId: o.seller_id, kind: 'beat_sold', text: `The buyer downloaded "${o.title}". The exclusive license is active and the sale is final.`, url: '/settings/payouts' }).catch(() => {});
@@ -471,9 +471,9 @@ export async function markDelivered(db: D1Database, orderId: string) {
 async function orderParties(db: D1Database, orderId: string) {
 	return db
 		.prepare(
-			`SELECT o.id, o.status, o.buyer_id, o.seller_id, o.delivered_at, o.blocked_at, o.block_deadline, b.title, bu.email AS buyer_email, bu.username AS buyer_name,
+			`SELECT o.id, o.status, o.buyer_id, o.seller_id, o.delivered_at, o.blocked_at, o.block_deadline, COALESCE(l.title, b.title) AS title, bu.email AS buyer_email, bu.username AS buyer_name,
 			        su.email AS seller_email, su.username AS seller_name
-			 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id JOIN users bu ON bu.id = o.buyer_id JOIN users su ON su.id = o.seller_id
+			 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id JOIN users bu ON bu.id = o.buyer_id JOIN users su ON su.id = o.seller_id
 			 WHERE o.id = ?`
 		)
 		.bind(orderId)
@@ -542,7 +542,7 @@ export async function runOrderTimers(env: Env) {
 	// Three days before expiry, remind the buyer once.
 	const soon = await db
 		.prepare(
-			`SELECT o.id, o.buyer_id, o.files_available_at, b.title FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id
+			`SELECT o.id, o.buyer_id, o.files_available_at, COALESCE(l.title, b.title) AS title FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id
 			 WHERE o.status = 'paid' AND o.delivered_at IS NULL AND o.blocked_at IS NULL AND o.expiry_reminded_at IS NULL AND o.files_available_at <= ? LIMIT 50`
 		)
 		.bind(now - (DELIVERY_DAYS - 3) * DAY)
@@ -565,8 +565,8 @@ type Dispute = { id: string; charge: string; payment_intent?: string | null; sta
 async function orderForDispute(db: D1Database, d: Dispute) {
 	return db
 		.prepare(
-			`SELECT o.id, o.seller_id, o.seller_net_cents, o.transfer_reversed, o.listing_id, b.title, u.stripe_account_id
-			 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = o.seller_id
+			`SELECT o.id, o.seller_id, o.seller_net_cents, o.transfer_reversed, o.listing_id, COALESCE(l.title, b.title) AS title, u.stripe_account_id
+			 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = o.seller_id
 			 WHERE o.stripe_payment_intent = ?`
 		)
 		.bind(d.payment_intent ?? '')
@@ -640,7 +640,7 @@ const REASON_TEXT: Record<string, string> = {
 export async function notifyRefund(env: Env, orderId: string, b?: RefundBreakdown, listing?: string) {
 	const db = env.DB;
 	const o = await db
-		.prepare('SELECT o.buyer_id, o.seller_id, o.amount_cents, o.tax_cents, o.refund_reason, b.title, su.email AS seller_email FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id JOIN users su ON su.id = o.seller_id WHERE o.id = ?')
+		.prepare('SELECT o.buyer_id, o.seller_id, o.amount_cents, o.tax_cents, o.refund_reason, COALESCE(l.title, b.title) AS title, su.email AS seller_email FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id JOIN users su ON su.id = o.seller_id WHERE o.id = ?')
 		.bind(orderId)
 		.first<{ buyer_id: string; seller_id: string; amount_cents: number; tax_cents: number; refund_reason: string | null; title: string; seller_email: string }>();
 	if (!o) return;

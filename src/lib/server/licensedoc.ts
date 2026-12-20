@@ -12,7 +12,7 @@ type OrderRow = {
 	buyer_legal_name: string | null; buyer_signed_at: number | null; buyer_capacity: string | null; buyer_entity: string | null; buyer_acceptance_id: string | null;
 	license_version: string | null; store_terms_version: string | null; listing_version: number | null; producer_acceptance_id: string | null; merchant: string | null;
 	file_manifest: string | null;
-	listing_id: string; entry_id: string; producer_signature: string | null; producer_signed_at: number | null; producer_credit: string | null; producer_entity: string | null;
+	listing_id: string; entry_id: string | null; preview_key: string | null; producer_signature: string | null; producer_signed_at: number | null; producer_credit: string | null; producer_entity: string | null;
 	producer_capacity: string | null; rights_schedule: string | null; sample_disclosure: string | null; file_format: string | null; file_name: string | null; file_size: number | null;
 	tagged: number; stems_name: string | null; has_stems: number; title: string; rounds: number; round: number; seller_username: string;
 };
@@ -23,10 +23,10 @@ export async function orderLicense(db: D1Database, orderId: string) {
 		.prepare(
 			`SELECT o.id, o.status, o.amount_cents, o.tax_cents, o.includes_stems, o.paid_at, o.delivered_at, o.buyer_legal_name, o.buyer_signed_at, o.buyer_capacity,
 			        o.buyer_entity, o.buyer_acceptance_id, o.license_version, o.store_terms_version, o.listing_version, o.producer_acceptance_id, o.merchant, o.file_manifest,
-			        l.id AS listing_id, l.entry_id, l.producer_signature, l.producer_signed_at, l.producer_credit, l.producer_entity, l.producer_capacity, l.rights_schedule,
+			        l.id AS listing_id, l.entry_id, l.preview_key, l.producer_signature, l.producer_signed_at, l.producer_credit, l.producer_entity, l.producer_capacity, l.rights_schedule,
 			        l.sample_disclosure, l.file_format, l.file_name, l.file_size, l.tagged, l.stems_name, l.stems_key IS NOT NULL AS has_stems,
-			        b.title, b.rounds, e.round, u.username AS seller_username
-			 FROM orders o JOIN listings l ON l.id = o.listing_id JOIN battles b ON b.id = l.battle_id JOIN entries e ON e.id = l.entry_id JOIN users u ON u.id = o.seller_id
+			        COALESCE(l.title, b.title) AS title, COALESCE(b.rounds, 1) AS rounds, COALESCE(e.round, 1) AS round, u.username AS seller_username
+			 FROM orders o JOIN listings l ON l.id = o.listing_id LEFT JOIN battles b ON b.id = l.battle_id LEFT JOIN entries e ON e.id = l.entry_id JOIN users u ON u.id = o.seller_id
 			 WHERE o.id = ?`
 		)
 		.bind(orderId)
@@ -66,7 +66,7 @@ export async function orderLicense(db: D1Database, orderId: string) {
 		stems: !!o.includes_stems,
 		files: manifest.file ?? fileLine(o.file_name, o.file_format, !!o.tagged, o.file_size),
 		stemsFile: manifest.stems ?? o.stems_name,
-		previewId: `entry ${o.entry_id}`,
+		previewId: o.entry_id ? `entry ${o.entry_id}` : `preview ${o.preview_key}`,
 		rights: manifest.rights ?? rightsText(parseRights(o.rights_schedule)),
 		paidAt: o.paid_at,
 		licenseVersion: o.license_version,

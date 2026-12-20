@@ -34,7 +34,7 @@ export async function askQuestion(db: D1Database, user: SessionUser, listingId: 
 	if (!user.emailVerified) return 'Confirm your email to ask questions.';
 	if (body.length < 3 || body.length > 500) return 'Questions are 3–500 characters.';
 	const l = await db
-		.prepare(`SELECT l.seller_id, l.status, l.battle_id, b.title FROM listings l JOIN battles b ON b.id = l.battle_id WHERE l.id = ?`)
+		.prepare(`SELECT l.seller_id, l.status, l.battle_id, COALESCE(l.title, b.title) AS title FROM listings l LEFT JOIN battles b ON b.id = l.battle_id WHERE l.id = ?`)
 		.bind(listingId)
 		.first<{ seller_id: string; status: string; battle_id: string; title: string }>();
 	if (!l || (l.status !== 'listed' && l.status !== 'sold')) return 'That beat is not for sale.';
@@ -64,7 +64,7 @@ export async function answerQuestion(db: D1Database, user: SessionUser, question
 		.run();
 	if (!r.meta.changes) return 'Only the producer can answer.';
 	const q = await db
-		.prepare('SELECT q.user_id, q.listing_id, b.title FROM listing_questions q JOIN listings l ON l.id = q.listing_id JOIN battles b ON b.id = l.battle_id WHERE q.id = ?')
+		.prepare('SELECT q.user_id, q.listing_id, COALESCE(l.title, b.title) AS title FROM listing_questions q JOIN listings l ON l.id = q.listing_id LEFT JOIN battles b ON b.id = l.battle_id WHERE q.id = ?')
 		.bind(questionId)
 		.first<{ user_id: string; listing_id: string; title: string }>();
 	if (q) await notify(db, { userId: q.user_id, kind: 'question_answered', actorId: user.id, text: `@${user.username} answered your question about "${q.title}".`, url: `/store/${q.listing_id}#qa` });

@@ -121,7 +121,7 @@ async function maybeEmail(db: D1Database, c: Conversation, sender: SessionUser, 
 		.first<{ id: string; email: string }>();
 	if (!to) return;
 	const title = c.listing_id
-		? (await db.prepare('SELECT b.title FROM listings l JOIN battles b ON b.id = l.battle_id WHERE l.id = ?').bind(c.listing_id).first<{ title: string }>())?.title
+		? (await db.prepare('SELECT COALESCE(l.title, b.title) AS title FROM listings l LEFT JOIN battles b ON b.id = l.battle_id WHERE l.id = ?').bind(c.listing_id).first<{ title: string }>())?.title
 		: c.service_id
 			? (await db.prepare('SELECT title FROM services WHERE id = ?').bind(c.service_id).first<{ title: string }>())?.title
 			: null;

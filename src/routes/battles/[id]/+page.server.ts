@@ -272,9 +272,9 @@ export const load: PageServerLoad = async ({ params, platform, locals, url, requ
 async function saleInfo(db: D1Database, battleId: string, status: string, userId: string | null) {
 	const rows = await db
 		.prepare(
-			`SELECT l.id, l.status, l.price_cents, l.stems_price_cents, l.stems_key IS NOT NULL AS has_stems, l.file_format, l.tagged, l.seller_id, l.held_until, l.held_by, l.sold_at, e.slot, e.round,
+			`SELECT l.id, l.status, l.price_cents, l.stems_price_cents, l.stems_key IS NOT NULL AS has_stems, l.file_format, l.tagged, l.seller_id, l.held_until, l.held_by, l.sold_at, e.slot, COALESCE(e.round, 1) AS round,
 			        u.payouts_enabled AS seller_payouts
-			 FROM listings l JOIN entries e ON e.id = l.entry_id JOIN users u ON u.id = l.seller_id WHERE l.battle_id = ?`
+			 FROM listings l LEFT JOIN entries e ON e.id = l.entry_id JOIN users u ON u.id = l.seller_id WHERE l.battle_id = ?`
 		)
 		.bind(battleId)
 		.all<{ id: string; status: string; price_cents: number | null; stems_price_cents: number | null; has_stems: number; file_format: string | null; tagged: number; seller_id: string; held_until: number | null; held_by: string | null; sold_at: number | null; slot: number; round: number; seller_payouts: number }>();

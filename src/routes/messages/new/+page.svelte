@@ -12,7 +12,7 @@
 	const who = $derived(data.kind === 'service' ? data.service!.producer : data.listing!.producer);
 	const what = $derived(data.kind === 'service' ? `${data.service!.category}: "${data.service!.title}"` : `"${data.listing!.title}"`);
 	const price = $derived(data.kind === 'service' ? `from ${data.service!.price}` : data.listing!.price);
-	const back = $derived(data.kind === 'service' ? `/u/${data.service!.producer}#services` : `/battles/${data.listing!.battleId}#buy`);
+	const back = $derived(data.kind === 'service' ? `/u/${data.service!.producer}#services` : (data.listing!.battleId ? `/battles/${data.listing!.battleId}#buy` : `/store/${data.listing!.id}`));
 	let body = $state('');
 	$effect.pre(() => {
 		if (form?.body && !body) body = form.body;

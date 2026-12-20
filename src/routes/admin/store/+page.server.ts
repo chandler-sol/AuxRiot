@@ -23,8 +23,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		).first<{ price_cents: number }>(),
 		db.prepare(
 			`SELECT l.id, l.battle_id, l.status, l.price_cents, l.stems_price_cents, l.file_size, l.stems_size, l.genre, l.bpm, l.updated_at,
-			        b.title, u.username, u.created_at AS joined, u.wins, u.losses
-			 FROM listings l JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = l.seller_id
+			        COALESCE(l.title, b.title) AS title, u.username, u.created_at AS joined, u.wins, u.losses
+			 FROM listings l LEFT JOIN battles b ON b.id = l.battle_id JOIN users u ON u.id = l.seller_id
 			 WHERE l.status = ? ORDER BY l.price_cents DESC NULLS LAST, l.updated_at DESC LIMIT 200`
 		)
 			.bind(status)

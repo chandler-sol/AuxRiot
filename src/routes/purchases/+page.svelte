@@ -40,7 +40,7 @@
 		<li class="order" class:hl={o.id === data.highlight}>
 			<div class="top">
 				<div>
-					<a class="display t" href="/battles/{o.battle_id}">{o.title}</a>
+					<a class="display t" href={o.battle_id ? `/battles/${o.battle_id}` : `/store/${o.listing_id}`}>{o.title}</a>
 					<p class="mono small muted">by {o.seller} · exclusive{o.includes_stems ? ' + stems' : ''} · order {o.id.slice(0, 8).toUpperCase()}</p>
 				</div>
 				<p class="display price">{money(o.amount_cents)}{#if o.tax_cents}<span class="mono small muted"> + {money(o.tax_cents)} tax</span>{/if}</p>

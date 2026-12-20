@@ -21,13 +21,14 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const bpmMax = Number(p.get('bpm_max')) || 0;
 	const maxPrice = Number(p.get('max')) || 0;
 	const stemsOnly = p.get('stems') === '1';
+	const type = p.get('type') === 'battled' || p.get('type') === 'fresh' ? p.get('type')! : '';
 	const sortParam = p.get('sort') ?? '';
 	const sort: keyof typeof SORTS = sortParam in SORTS ? (sortParam as keyof typeof SORTS) : 'newest';
 
-	const where = ["l.status = 'listed'", 'u.suspended_at IS NULL', 'u.shadowbanned = 0', "b.status != 'removed'"];
+	const where = ["l.status = 'listed'", 'u.suspended_at IS NULL', 'u.shadowbanned = 0', "(b.id IS NULL OR b.status != 'removed')"];
 	const binds: unknown[] = [];
 	if (q) {
-		where.push('(b.title LIKE ? OR u.username LIKE ?)');
+		where.push('(COALESCE(l.title, b.title) LIKE ? OR u.username LIKE ?)');
 		binds.push(`%${q}%`, `%${q}%`);
 	}
 	if (genre) where.push('l.genre = ?'), binds.push(genre);
@@ -35,6 +36,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	if (bpmMin) where.push('l.bpm >= ?'), binds.push(bpmMin);
 	if (bpmMax) where.push('l.bpm <= ?'), binds.push(bpmMax);
 	if (maxPrice) where.push('l.price_cents <= ?'), binds.push(Math.round(maxPrice * 100));
+	if (type === 'battled') where.push('l.battle_id IS NOT NULL');
+	if (type === 'fresh') where.push('l.battle_id IS NULL');
 	if (stemsOnly) where.push('l.stems_key IS NOT NULL AND l.stems_price_cents IS NOT NULL');
 
 	const rows = await db
@@ -55,7 +58,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		items: withBuy(rows.results.map(toItem), checkoutLive(getEnv()), locals.user?.id ?? null),
 		open: checkoutLive(getEnv()),
 		sellers: sellers.results,
-		filters: { q, genre, key, bpmMin, bpmMax, maxPrice, stemsOnly, sort },
+		filters: { q, type, genre, key, bpmMin, bpmMax, maxPrice, stemsOnly, sort },
 		options: { genres: GENRES, keys: KEYS },
 		og: { title: 'Beat store · AuxRiot', description: 'Exclusive beats from producers who battle for it. One buyer per beat — when it sells, it is gone.' }
 	};

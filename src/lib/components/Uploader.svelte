@@ -3,7 +3,13 @@
 	import { clock } from '#lib/format.ts';
 	import Player from './Player.svelte';
 
-	let { prepared = $bindable(null) }: { prepared: PreparedAudio | null } = $props();
+	let { prepared = $bindable(null), maxSeconds = MAX_SECONDS, hint = '' }: { prepared: PreparedAudio | null; maxSeconds?: number; hint?: string } = $props();
+	let lastFile: File | null = null;
+	let preparedFor = MAX_SECONDS;
+	// A different length was chosen after picking the file: prepare it again.
+	$effect(() => {
+		if (lastFile && maxSeconds !== preparedFor) void prep(lastFile);
+	});
 
 	let stage = $state('');
 	let pct = $state<number | undefined>(undefined);
@@ -14,6 +20,12 @@
 	async function onFile(e: Event) {
 		const file = (e.currentTarget as HTMLInputElement).files?.[0];
 		if (!file) return;
+		await prep(file);
+	}
+
+	async function prep(file: File) {
+		lastFile = file;
+		preparedFor = maxSeconds;
 		err = '';
 		prepared = null;
 		if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -27,7 +39,7 @@
 			const result = await prepareAudio(file, (s, p) => {
 				stage = s;
 				pct = p;
-			});
+			}, maxSeconds);
 			previewUrl = URL.createObjectURL(result.blob);
 			prepared = result;
 		} catch (e) {
@@ -49,7 +61,7 @@
 			<span class="muted small">Tap to choose a different file</span>
 		{:else}
 			<strong>Choose your beat</strong>
-			<span class="muted small">MP3, WAV, M4A, FLAC… Max {clock(MAX_SECONDS)} — longer files get trimmed.</span>
+			<span class="muted small">MP3, WAV, M4A, FLAC… {hint || `Max ${clock(maxSeconds)} — longer files get trimmed.`}</span>
 		{/if}
 	</label>
 
@@ -58,7 +70,7 @@
 	{#if prepared && previewUrl}
 		{#if prepared.trimmed}
 			<p class="warn small">
-				Your file is {clock(prepared.originalDuration)} — only the first {clock(MAX_SECONDS)} will be used (with a short fade-out).
+				Your file is {clock(prepared.originalDuration)} — only the first {clock(maxSeconds)} will be used (with a short fade-out).
 			</p>
 		{/if}
 		<div class="card preview">
