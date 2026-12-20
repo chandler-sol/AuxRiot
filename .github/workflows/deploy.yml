@@ -4,6 +4,11 @@ on:
   push:
     branches: [main, beta]
   workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: 'Emergency only: deploy without running the test robot'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-${{ github.ref_name }}
@@ -13,6 +18,7 @@ jobs:
   # The test robot (tests/e2e): runs the whole site locally and clicks through it.
   # A failure stops the deploy below and GitHub emails you.
   test:
+    if: ${{ !inputs.skip_tests }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -49,6 +55,8 @@ jobs:
 
   deploy:
     needs: test
+    # Runs after a passing robot, or alone when a manual run chose skip_tests.
+    if: ${{ always() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && inputs.skip_tests)) }}
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
