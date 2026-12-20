@@ -14,6 +14,7 @@ test('announcement shows once and stays dismissed', async ({ browser, baseURL })
 	await admin.page.locator('#body').fill('Exclusive beats from the battles.\n\nOne buyer each.');
 	await admin.page.locator('#button_label').fill('Browse beats');
 	await admin.page.locator('#button_url').fill('/store');
+	await admin.page.locator('#tape_text').fill(`Opening soon ${title.slice(-4)}`);
 	await admin.page.getByRole('button', { name: 'Publish' }).click();
 	await expect(admin.page.locator('.success')).toContainText(/live/i);
 	const id = one<{ id: string }>(`SELECT id FROM announcements WHERE title = '${title}'`).id;
@@ -30,6 +31,9 @@ test('announcement shows once and stays dismissed', async ({ browser, baseURL })
 	await u.page.reload();
 	await u.page.waitForTimeout(1200);
 	await expect(u.page.getByRole('dialog')).toHaveCount(0);
+	// The scrolling bar keeps the news running for everyone, even after the pop-up is closed.
+	await u.page.goto('/');
+	await expect(u.page.locator('.tape').first()).toContainText(`Opening soon ${title.slice(-4)}`);
 
 	// A signed-out visitor: closes it with ✕; the cookie remembers.
 	const ctx = await browser.newContext({ baseURL });

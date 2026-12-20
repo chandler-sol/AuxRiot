@@ -32,7 +32,7 @@
 
 <p class="mono muted kicker"><a href="/admin">Admin</a> — Announcements</p>
 <h1 class="headline">Announce<span>ments.</span></h1>
-<p class="muted small">A pop-up shown once per person. It closes with ✕, "Got it", Esc or a tap outside, and never shows to them again. Only the newest live one shows at a time. It never appears on checkout.</p>
+<p class="muted small">A pop-up shown once per person, plus an optional line on the scrolling bar. It closes with ✕, "Got it", Esc or a tap outside, and never shows to them again. Only the newest live one shows at a time. It never appears on checkout.</p>
 
 {#if form?.ok}<p class="success">{form.ok}</p>{/if}
 {#if form?.error}<p class="error">{form.error}</p>{/if}
@@ -45,6 +45,11 @@
 	<div class="two">
 		<div><label for="button_label">Button label (optional)</label><input id="button_label" name="button_label" maxlength="40" bind:value={label} placeholder="Browse beats" /></div>
 		<div><label for="button_url">Button link</label><input id="button_url" name="button_url" maxlength="500" bind:value={link} placeholder="/store" /></div>
+	</div>
+	<div>
+		<label for="tape_text">Scrolling bar line (optional)</label>
+		<input id="tape_text" name="tape_text" maxlength="60" value={editing?.tape_text ?? ''} placeholder="Store opening soon" />
+		<p class="small muted">Runs on the pink scrolling bar (home and battles) while this is live, for everyone, even after they close the pop-up. Short: 60 characters.</p>
 	</div>
 	<div class="three">
 		<div>
@@ -77,6 +82,7 @@
 				<strong class="t">{a.title}</strong>
 				<span class="mono tag">{status(a)}</span>
 			</div>
+			{#if a.tape_text}<p class="small mono">Scrolling bar: “{a.tape_text}”</p>{/if}
 			<p class="small muted">{AUD[a.audience]} · by @{a.created_by} {when(a.created_at)} · closed by {a.dismissals} {a.dismissals === 1 ? 'account' : 'accounts'}{a.ends_at ? ` · ends ${when(a.ends_at)}` : ''}</p>
 			<div class="row">
 				<form method="POST" action="?/toggle" use:enhance><input type="hidden" name="id" value={a.id} /><input type="hidden" name="on" value={a.active ? '0' : '1'} /><button class="small-btn">{a.active ? 'Switch off' : 'Switch on'}</button></form>

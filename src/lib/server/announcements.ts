@@ -26,6 +26,21 @@ export async function currentAnnouncement(db: D1Database, userId: string | null,
 	return a ? { id: a.id, title: a.title, body: a.body, buttonLabel: a.button_label, buttonUrl: a.button_url } : null;
 }
 
+/** Short lines for the scrolling tape from every live announcement (shown even after the pop-up is closed). */
+export async function tapeLines(db: D1Database, signedIn: boolean): Promise<string[]> {
+	const now = Date.now();
+	const rows = await db
+		.prepare(
+			`SELECT tape_text FROM announcements
+			 WHERE active = 1 AND tape_text IS NOT NULL AND tape_text != '' AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at > ?)
+			   AND (audience = 'all' OR (audience = 'signed_in' AND ?) OR (audience = 'signed_out' AND NOT ?))
+			 ORDER BY created_at DESC LIMIT 3`
+		)
+		.bind(now, now, signedIn ? 1 : 0, signedIn ? 1 : 0)
+		.all<{ tape_text: string }>();
+	return rows.results.map((r) => r.tape_text);
+}
+
 /** Remember a dismissal: on the account when signed in, and in the cookie either way. */
 export async function dismissAnnouncement(db: D1Database, id: string, userId: string | null, cookies: Cookies, secure: boolean) {
 	if (!/^[\w-]{6,40}$/.test(id)) return;

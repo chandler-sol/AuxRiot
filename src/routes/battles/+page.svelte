@@ -16,6 +16,7 @@
 	}
 	let c = $derived(data.counts);
 	let tape = $derived([
+		...(data.tapeNews ?? []),
 		`${c.live} live now`,
 		`${c.open} need a challenger`,
 		`${c.producers} producer${c.producers === 1 ? '' : 's'}`,
