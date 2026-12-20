@@ -53,6 +53,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	return {
 		items: withBuy(rows.results.map(toItem), checkoutLive(getEnv()), locals.user?.id ?? null),
+		open: checkoutLive(getEnv()),
 		sellers: sellers.results,
 		filters: { q, genre, key, bpmMin, bpmMax, maxPrice, stemsOnly, sort },
 		options: { genres: GENRES, keys: KEYS },
