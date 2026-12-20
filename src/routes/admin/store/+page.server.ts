@@ -4,6 +4,8 @@ import { getEnv } from '#lib/server/util.ts';
 import { logAction, requireAdmin, requireMod } from '#lib/server/mod.ts';
 import { setSetting } from '#lib/server/settings.ts';
 import { DESCRIPTOR_KEY, MERCHANT_KEY, merchantInfo } from '#lib/server/merchant.ts';
+import { TAX_KEY } from '#lib/server/checkout.ts';
+import { getNumberSetting } from '#lib/server/settings.ts';
 import { stripeMode, stripeV1 } from '#lib/server/stripe.ts';
 import { FEE_KEY, MIN_PRICE_KEY, storeSettings } from '#lib/server/store.ts';
 
@@ -63,6 +65,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		isAdmin: me.isAdmin,
 		settings,
 		merchant: await merchantInfo(db),
+		taxOn: (await getNumberSetting(db, TAX_KEY, 0)) === 1,
 		counts: Object.fromEntries(counts.results.map((c) => [c.status, c.n])) as Record<string, number>,
 		medianCents: median?.price_cents ?? null,
 		status,
@@ -84,6 +87,16 @@ export const actions: Actions = {
 		await setSetting(db, MIN_PRICE_KEY, String(min), admin.username);
 		await logAction(db, admin, 'settings.store', 'settings', 'store', `fee ${fee}%, suggested min $${min / 100}`);
 		return { ok: `Saved: ${fee}% fee, $${(min / 100).toFixed(0)} suggested minimum. New sales use these right away.` };
+	},
+
+	/** Store Terms §5: collect sales tax at checkout (Stripe Tax) once registrations exist in Stripe. */
+	tax: async ({ request, locals }) => {
+		const admin = requireAdmin(locals);
+		const db = getEnv().DB;
+		const on = (await request.formData()).get('on') === '1';
+		await setSetting(db, TAX_KEY, on ? '1' : '0', admin.username);
+		await logAction(db, admin, 'settings.tax', 'settings', 'store', on ? 'sales tax on' : 'sales tax off');
+		return { ok: on ? 'Sales tax is on. New checkouts add tax where you are registered in Stripe Tax.' : 'Sales tax is off for new checkouts.' };
 	},
 
 	/** Store Terms §5: checkout and receipts name the card merchant and the statement descriptor. */
