@@ -3,7 +3,8 @@ import { notify } from './notifications.ts';
 
 /**
  * Seller payouts through Stripe Connect (Accounts v2, marketplace setup):
- * each seller gets a recipient account with the Express dashboard; AuxRiot
+ * each seller gets a recipient (plus card payments, which live US accounts need
+ * for transfers) account with the Express dashboard; AuxRiot
  * collects fees and covers losses. Sellers are paid weekly on Mondays.
  */
 
@@ -17,7 +18,7 @@ type V2Account = {
 	requirements?: { entries?: Entry[] };
 };
 
-const INCLUDE = ['configuration.recipient', 'requirements'];
+const INCLUDE = ['configuration.merchant', 'configuration.recipient', 'requirements'];
 
 /**
  * Only count what Stripe needs from the person *now*. Right after onboarding,
@@ -74,7 +75,12 @@ export async function onboardingLink(env: Env, userId: string, origin: string) {
 			dashboard: 'express',
 			identity: { country: 'us' },
 			defaults: { currency: 'usd', responsibilities: { fees_collector: 'application', losses_collector: 'application' } },
-			configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
+			// Live mode: US accounts can only receive transfers if they're also set up for card payments
+			// (Stripe: "stripe_transfers cannot be requested without merchant.capabilities.card_payments").
+			configuration: {
+				merchant: { capabilities: { card_payments: { requested: true } } },
+				recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } }
+			},
 			metadata: { auxriot_user_id: userId },
 			include: INCLUDE
 		});
