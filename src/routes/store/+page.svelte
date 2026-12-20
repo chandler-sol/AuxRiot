@@ -67,8 +67,8 @@
 			</ul>
 		{:else}
 			<div class="empty">
-				<p class="display big">{active || f.q ? 'Nothing matches.' : 'Store opens soon.'}</p>
-				<p class="muted">Producers can list any beat they've battled with — open your battle and hit <strong>Sell this beat</strong>.</p>
+				<p class="display big">{active || f.q ? 'Nothing matches.' : data.open ? 'First drops coming.' : 'Store opens soon.'}</p>
+				<p class="muted">{data.open ? 'The store is open and the shelf is empty. ' : ''}Producers can list any beat they've battled with — open your battle and hit <strong>Sell this beat</strong>.</p>
 			</div>
 		{/if}
 	</div>
