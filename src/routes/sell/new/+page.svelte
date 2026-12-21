@@ -57,7 +57,7 @@
 					</label>
 				{/each}
 			</div>
-			<p class="small muted hint">This is the public preview on the store. Buyers get your full-quality files only after they pay.</p>
+			<p class="small muted hint">This is the public preview on the store, and it stays up after the beat sells. Buyers get your full-quality files only after they pay.</p>
 		</div>
 
 		<Uploader bind:prepared maxSeconds={seconds} hint={mode === 'full' ? 'MP3, WAV, M4A, FLAC… up to 10:00. We make a streaming preview; your original stays private.' : ''} />

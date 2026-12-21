@@ -10,8 +10,15 @@ test('producer lists a beat that never battled', async ({ browser }) => {
 	const page = p.page;
 	const title = `Fresh Cut ${p.name.slice(-4)}`;
 
+	// The header + Beat button offers both paths.
+	await page.goto('/battles');
+	await page.locator('header .beat').click();
+	await expect(page.locator('.newmenu a[href="/battles/new"]')).toBeVisible();
+	await expect(page.locator('.newmenu a[href="/sell/new"]')).toBeVisible();
+	await page.keyboard.press('Escape');
+
 	await page.goto('/store');
-	await page.getByRole('link', { name: '+ Sell a beat' }).click();
+	await page.locator('a.sellcta').click();
 	await expect(page).toHaveURL(/\/sell\/new$/);
 	await page.locator('#title').fill(title);
 	await page.locator('label.mode', { hasText: '1:00' }).click();
@@ -63,4 +70,5 @@ test('producer lists a beat that never battled', async ({ browser }) => {
 	await g.goto(`/store/${id}`);
 	await expect(g.locator('h1.title')).toContainText(title);
 	await expect(g.locator('.battled')).toHaveCount(0);
+	await expect(g.locator('.details').last()).toContainText('1:00 preview');
 });

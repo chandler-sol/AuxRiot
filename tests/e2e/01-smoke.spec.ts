@@ -55,7 +55,7 @@ for (const [label, width, height] of [['short phone', 375, 600], ['iPhone 17 Pro
 		await page.setViewportSize({ width, height });
 		await page.goto('/battles');
 		await page.locator('summary.acct').click();
-		const box = await page.locator('.menu').boundingBox();
+		const box = await page.locator('.account .menu').boundingBox();
 		expect(box!.y + box!.height, 'menu fits on screen').toBeLessThanOrEqual(height);
 		await page.getByRole('button', { name: 'Log out' }).click(); // scrolls inside the menu if needed
 		await expect(page.locator('header')).toContainText(/log in/i);

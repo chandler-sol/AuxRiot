@@ -24,6 +24,8 @@ export interface StoreItem {
 	preview: { src: string; peaks: number[]; durationMs: number };
 	/** Battle entries play a 30s taste; standalone previews are already cut to the producer's choice. */
 	previewSeconds: number | null;
+	/** What the public preview is, in words (stays up after the sale). */
+	previewLabel: string;
 	color: string;
 	soldAt: number | null;
 	sellerId: string;
@@ -61,7 +63,7 @@ export const ITEM_SELECT = `
 	       COALESCE(l.title, b.title) AS title, b.status AS battle_status, b.winner_id, b.creator_id, b.color_a, b.color_b,
 	       u.username, u.avatar_key, u.color, u.payouts_enabled AS seller_payouts, l.held_until, l.held_by, l.license_version, l.producer_signed_at,
 	       e.audio_key, e.peaks, e.duration_ms, e.slot, COALESCE(e.round, 1) AS round, COALESCE(b.rounds, 1) AS rounds,
-	       l.preview_key, l.preview_peaks, l.preview_duration_ms
+	       l.preview_key, l.preview_peaks, l.preview_duration_ms, l.preview_mode
 	FROM listings l
 	LEFT JOIN battles b ON b.id = l.battle_id
 	JOIN users u ON u.id = l.seller_id
@@ -72,7 +74,7 @@ type Row = {
 	music_key: string | null; genre: string | null; moods: string; file_format: string | null; tagged: number; sold_at: number | null; created_at: number;
 	seller_id: string; title: string; battle_status: string; winner_id: string | null; creator_id: string; color_a: string | null; color_b: string | null;
 	username: string; avatar_key: string | null; color: string | null; audio_key: string | null; peaks: string | null; duration_ms: number | null; slot: number | null;
-	preview_key: string | null; preview_peaks: string | null; preview_duration_ms: number | null;
+	preview_key: string | null; preview_peaks: string | null; preview_duration_ms: number | null; preview_mode: string | null;
 	seller_payouts: number; held_until: number | null; held_by: string | null; round: number; rounds: number;
 	license_version: string | null; producer_signed_at: number | null;
 };
@@ -102,6 +104,7 @@ export function toItem(r: Row): StoreItem {
 			? { src: `/audio/${r.audio_key}`, peaks: JSON.parse(r.peaks ?? '[]') as number[], durationMs: r.duration_ms ?? 0 }
 			: { src: `/audio/${r.preview_key}`, peaks: JSON.parse(r.preview_peaks ?? '[]') as number[], durationMs: r.preview_duration_ms ?? 0 },
 		previewSeconds: r.audio_key ? 30 : null,
+		previewLabel: r.audio_key ? 'Battle entry (up to 2:00)' : ({ '30': '0:30 preview', '60': '1:00 preview', '120': '2:00 preview', full: 'Full beat' } as Record<string, string>)[r.preview_mode ?? ''] ?? 'Preview',
 		color: (r.slot === 0 ? r.color_a : r.slot === 1 ? r.color_b : null) ?? '#ff3d7f',
 		soldAt: r.sold_at,
 		sellerId: r.seller_id,

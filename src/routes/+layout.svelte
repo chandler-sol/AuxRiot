@@ -33,12 +33,15 @@
 		image: SITE + ((page.data.og as { image?: string } | undefined)?.image ?? '/og-v2.png')
 	});
 	let menuEl = $state<HTMLDetailsElement>();
+	let newOpen = $state(false);
+	let newEl = $state<HTMLDetailsElement>();
 
 	function closeOnOutside(e: MouseEvent) {
 		if (menuOpen && menuEl && !menuEl.contains(e.target as Node)) menuOpen = false;
+		if (newOpen && newEl && !newEl.contains(e.target as Node)) newOpen = false;
 	}
 	function closeOnEscape(e: KeyboardEvent) {
-		if (e.key === 'Escape') menuOpen = false;
+		if (e.key === 'Escape') menuOpen = newOpen = false;
 	}
 </script>
 
@@ -120,7 +123,20 @@
 						<form method="POST" action="/logout"><button class="logout">Log out</button></form>
 					</div>
 				</details>
-				<a class="btn primary beat" href="/battles/new">+ Beat</a>
+				<details class="newbeat" bind:open={newOpen} bind:this={newEl}>
+					<summary class="btn primary beat" aria-label="Post a beat: battle it or sell it">+ Beat</summary>
+					<div class="menu newmenu">
+						<p class="mono nm-k">What are you doing with it?</p>
+						<a class="nm" href="/battles/new" onclick={() => (newOpen = false)}>
+							<span class="nm-t">⚔ Battle it</span>
+							<span class="nm-s">Post it, get called out, let the crowd decide. You can sell it after.</span>
+						</a>
+						<a class="nm" href="/sell/new" onclick={() => (newOpen = false)}>
+							<span class="nm-t">$ Sell it</span>
+							<span class="nm-s">Put it straight on the store. One buyer gets it exclusive.</span>
+						</a>
+					</div>
+				</details>
 			{:else}
 				<a class="mono navlink" href="/login">Log in</a>
 				<a class="btn primary beat" href="/signup">Join</a>
@@ -264,7 +280,7 @@
 	}
 	@media (max-width: 560px) {
 		.menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; max-height: calc(100dvh - 112px); }
-		.menu a:not(.mh-cr):not(.mh-profile), .menu .logout { min-height: 44px; font-size: 1.2rem; }
+		.menu a:not(.mh-cr):not(.mh-profile):not(.nm), .menu .logout { min-height: 44px; font-size: 1.2rem; }
 		.menu-head { padding: 10px 20px; }
 	}
 	.menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1.5px dashed var(--line-2); margin-bottom: 4px; }
@@ -274,12 +290,12 @@
 	.menu a.mh-profile:hover { border-color: var(--paper); background: var(--ink-3); }
 	.mh-name { font-size: 1.8rem; line-height: 1; color: var(--paper); overflow-wrap: anywhere; }
 	.mh-cr { color: var(--pink); text-decoration: none; font-size: 0.75rem; }
-	.menu a:not(.mh-cr):not(.mh-profile), .menu .logout {
+	.menu a:not(.mh-cr):not(.mh-profile):not(.nm), .menu .logout {
 		display: flex; align-items: center; justify-content: flex-start; width: 100%; min-height: 52px; padding: 0 20px; text-align: left;
 		color: var(--paper); text-decoration: none; background: none; border: 0; border-radius: 0;
 		font-family: var(--display); font-size: 1.3rem; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
 	}
-	.menu a:not(.mh-cr):not(.mh-profile):hover, .menu .logout:hover { background: var(--ink-3); color: var(--pink); }
+	.menu a:not(.mh-cr):not(.mh-profile):not(.nm):hover, .menu .logout:hover { background: var(--ink-3); color: var(--pink); }
 	.menu form { border-top: 1.5px dashed var(--line-2); margin-top: 4px; padding-top: 4px; }
 	.menu .logout { color: var(--dim); }
 	.verify-bar { background: var(--paper); color: var(--ink); }
@@ -288,6 +304,16 @@
 	.vb .link-btn { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 	.vb .link-btn:hover { color: var(--pink); }
 	.beat { min-height: 38px; padding: 2px 14px 0; font-size: 1.05rem; white-space: nowrap; }
+	.newbeat { position: relative; }
+	.newbeat summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; }
+	.newbeat summary::-webkit-details-marker { display: none; }
+	.newmenu { width: 320px; padding: 8px 0; }
+	.nm-k { margin: 0; padding: 6px 20px 8px; color: var(--dim); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; }
+	.menu a.nm { display: grid; gap: 4px; padding: 12px 20px; min-height: 0; text-decoration: none; text-transform: none; font-family: var(--body); letter-spacing: 0; }
+	.menu a.nm + a.nm { border-top: 1.5px dashed var(--line-2); }
+	.nm-t { font-family: var(--display); font-size: 1.6rem; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--paper); }
+	.nm-s { font-size: 0.9rem; color: var(--dim); line-height: 1.35; }
+	.menu a.nm:hover .nm-t { color: var(--pink); }
 	/* Narrow phones: the credit balance lives in the menu, so the header fits the bell and + Beat on one line. */
 	@media (max-width: 420px) { .acct .chip { display: none; } .bell { width: 38px; height: 38px; } }
 	footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding-top: 40px; padding-bottom: 40px; color: var(--muted); }
