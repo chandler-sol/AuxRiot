@@ -48,7 +48,7 @@
 
 	<Player src={it.preview.src} peaks={it.preview.peaks} durationMs={it.preview.durationMs} name={it.title} accent={it.color} variant="compact" />
 	{#if details}<p class="mono details">{details}</p>{/if}
-	<p class="mono details">Public preview: {it.previewLabel}{it.battled ? "" : " · stays up after it sells"}</p>
+	<p class="mono pvnote">Public preview: {it.previewLabel}{it.battled ? "" : " · stays up after it sells"}</p>
 
 	<section class="buy" id="buy">
 		{#if it.hasStems && it.status !== 'sold'}
@@ -156,7 +156,7 @@
 	.won { color: var(--warn); font-size: 0.66rem; }
 	.msg { margin-left: auto; color: var(--paper); text-decoration: none; font-size: 0.7rem; }
 	.msg:hover { color: var(--pink); }
-	.details { color: var(--dim); font-size: 0.72rem; line-height: 1.6; }
+	.details, .pvnote { color: var(--dim); font-size: 0.72rem; line-height: 1.6; }
 	.buy { display: grid; gap: 10px; border-top: 1.5px dashed var(--line-2); padding-top: 16px; }
 	.price { font-size: 2.6rem; line-height: 1; }
 	.sub { margin-top: -2px !important; }
