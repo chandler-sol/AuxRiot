@@ -349,6 +349,33 @@ type RefundRow = {
 };
 
 /**
+ * Refund a destination charge in full. "Ordinary" gives back only our own fee, so the seller
+ * carries the real card processing cost; otherwise the whole application fee goes back.
+ */
+export async function reverseCharge(
+	env: Env,
+	r: { ref: string; paymentIntent: string; alreadyReversed: boolean; ordinary: boolean; feeBackCents: number; metadata: Record<string, string> }
+) {
+	await stripeV1(
+		env,
+		'POST',
+		'/v1/refunds',
+		{
+			payment_intent: r.paymentIntent,
+			...(r.alreadyReversed ? {} : { reverse_transfer: true }),
+			refund_application_fee: !r.alreadyReversed && !r.ordinary,
+			metadata: r.metadata
+		},
+		{ idempotencyKey: `refund:${r.ref}` }
+	);
+	if (!r.alreadyReversed && r.ordinary && r.feeBackCents > 0) {
+		const pi = await stripeV1<{ latest_charge?: { application_fee?: string | null } | null }>(env, 'GET', `/v1/payment_intents/${r.paymentIntent}`, { expand: ['latest_charge'] });
+		const fee = pi.latest_charge?.application_fee;
+		if (fee) await stripeV1(env, 'POST', `/v1/application_fees/${fee}/refunds`, { amount: r.feeBackCents, metadata: r.metadata }, { idempotencyKey: `fee-refund:${r.ref}` });
+	}
+}
+
+/**
  * Full refund to the buyer, including tax. What happens to the beat afterwards:
  *  - delivered before (or a download was under way): never back on the market (Store Terms §6);
  *  - copyright: removed;
@@ -372,24 +399,7 @@ export async function refundOrder(env: Env, orderId: string, reason: RefundReaso
 	// full amount back; refunding (part of) the application fee decides who bears what.
 	const alreadyReversed = !!o.transfer_reversed; // a chargeback already unwound the seller side
 	const feeBack = alreadyReversed ? 0 : fault === 'ordinary' ? o.platform_fee_cents : o.platform_fee_cents + o.processing_fee_cents;
-	await stripeV1(
-		env,
-		'POST',
-		'/v1/refunds',
-		{
-			payment_intent: o.stripe_payment_intent,
-			...(alreadyReversed ? {} : { reverse_transfer: true }),
-			refund_application_fee: !alreadyReversed && fault !== 'ordinary',
-			metadata: { order_id: orderId, reason, fault }
-		},
-		{ idempotencyKey: `refund:${orderId}` }
-	);
-	if (!alreadyReversed && fault === 'ordinary' && feeBack > 0) {
-		// Give back only our 20% fee; the seller carries the actual processing cost.
-		const pi = await stripeV1<{ latest_charge?: { application_fee?: string | null } | null }>(env, 'GET', `/v1/payment_intents/${o.stripe_payment_intent}`, { expand: ['latest_charge'] });
-		const fee = pi.latest_charge?.application_fee;
-		if (fee) await stripeV1(env, 'POST', `/v1/application_fees/${fee}/refunds`, { amount: feeBack, metadata: { order_id: orderId } }, { idempotencyKey: `fee-refund:${orderId}` });
-	}
+	await reverseCharge(env, { ref: orderId, paymentIntent: o.stripe_payment_intent, alreadyReversed, ordinary: fault === 'ordinary', feeBackCents: feeBack, metadata: { order_id: orderId, reason, fault } });
 	let restored = 0;
 	if (fault === 'auxriot_restore' && o.stripe_account_id) {
 		await stripeV1(
@@ -555,7 +565,7 @@ export async function runOrderTimers(env: Env) {
 	}
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 // ---------------------------------------------------------------------------
 // Disputes (chargebacks). AuxRiot carries dispute losses, so while a dispute is

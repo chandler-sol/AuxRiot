@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BattleCard from '#lib/components/BattleCard.svelte';
+	import PackCard from '#lib/components/PackCard.svelte';
 	import StoreCard from '#lib/components/StoreCard.svelte';
 	import ServiceCard from '#lib/components/ServiceCard.svelte';
 	import Flair from '#lib/components/Flair.svelte';
@@ -109,7 +110,14 @@
 		</ul>
 	</section>
 {:else if data.isMe}
-	<p class="muted small sf-empty" id="store">Want to sell a beat? Open one of your battles and hit <strong>Sell this beat</strong>.</p>
+	<p class="muted small sf-empty" id="store">Got a beat to sell? <a href="/sell/new">Put it on the store →</a></p>
+{/if}
+
+{#if data.packs.length}
+	<section class="storefront" id="packs">
+		<div class="sf-head"><h2>Sound packs · {data.packs.length}</h2><a class="mono small" href="/packs">All packs →</a></div>
+		<ul class="sf-grid">{#each data.packs as pack (pack.id)}<li><PackCard {pack} showSeller={false} /></li>{/each}</ul>
+	</section>
 {/if}
 
 <div class="battles">

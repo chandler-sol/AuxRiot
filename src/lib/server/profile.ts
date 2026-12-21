@@ -53,9 +53,9 @@ export function parseSocials(json: string | null | undefined): Record<string, st
 }
 
 /** Accept only small WebP/JPEG/PNG images (the browser already crops and shrinks them). */
-export async function storeAvatar(bucket: R2Bucket, file: File): Promise<string | { error: string }> {
+export async function storeAvatar(bucket: R2Bucket, file: File, folder: 'avatars' | 'pack-covers' = 'avatars', maxBytes = AVATAR_MAX_BYTES): Promise<string | { error: string }> {
 	if (file.size === 0) return { error: 'Empty image.' };
-	if (file.size > AVATAR_MAX_BYTES) return { error: 'Image is too large.' };
+	if (file.size > maxBytes) return { error: 'Image is too large.' };
 	const bytes = new Uint8Array(await file.arrayBuffer());
 	let type = '';
 	if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) type = 'image/jpeg';
@@ -63,7 +63,7 @@ export async function storeAvatar(bucket: R2Bucket, file: File): Promise<string 
 	else if (String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') type = 'image/webp';
 	if (!type) return { error: 'Use a JPEG, PNG or WebP image.' };
 	const ext = type.split('/')[1].replace('jpeg', 'jpg');
-	const key = `avatars/${newId(16)}.${ext}`;
+	const key = `${folder}/${newId(16)}.${ext}`;
 	await bucket.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: 'public, max-age=31536000, immutable' } });
 	return key;
 }

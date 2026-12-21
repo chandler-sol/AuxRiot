@@ -135,6 +135,12 @@
 							<span class="nm-t">$ Sell it</span>
 							<span class="nm-s">Put it straight on the store. One buyer gets it exclusive.</span>
 						</a>
+						{#if data.packsOn}
+							<a class="nm" href="/sell/pack" onclick={() => (newOpen = false)}>
+								<span class="nm-t">Sell a pack</span>
+								<span class="nm-s">Loops or drum kits. Many people can buy the same pack.</span>
+							</a>
+						{/if}
 					</div>
 				</details>
 			{:else}

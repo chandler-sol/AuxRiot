@@ -7,6 +7,7 @@ import { unreadNotifications } from '#lib/server/notifications.ts';
 import { TERMS_VERSION } from '#lib/server/acceptances.ts';
 import { currentAnnouncement, tapeLines } from '#lib/server/announcements.ts';
 import { campaignTape } from '#lib/server/campaigns.ts';
+import { canUsePacks } from '#lib/server/packs.ts';
 import { consentRequired, countryOf, VIEW_CONSENT_COOKIE } from '#lib/server/consent.ts';
 
 export const load: LayoutServerLoad = async ({ locals, depends, cookies, request }) => {
@@ -14,6 +15,8 @@ export const load: LayoutServerLoad = async ({ locals, depends, cookies, request
 	depends('app:unread');
 	depends('app:notes');
 	return {
+		// Sound packs stay hidden (except to admins) until they're opened in Admin > Packs.
+		packsOn: await canUsePacks(getEnv().DB, locals.user),
 		unread: locals.user ? await unreadThreads(getEnv().DB, locals.user.id) : 0,
 		notes: locals.user ? await unreadNotifications(getEnv().DB, locals.user.id) : 0,
 		beta: getEnv().ENVIRONMENT === 'beta',

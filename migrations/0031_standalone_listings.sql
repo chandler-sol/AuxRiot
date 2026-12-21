@@ -1,9 +1,15 @@
 -- Beats that didn't battle: a listing no longer needs a battle entry. Each listing now
 -- carries its own title and (for standalone beats) its own public preview.
 -- SQLite can't drop NOT NULL in place, so the table is rebuilt (D1: defer FK checks).
+-- Rows go out to a plain copy and back into a table created under the real name: dropping a
+-- parent that orders point at leaves "missing parent" marks that only fresh INSERTs clear
+-- (renaming a filled table doesn't), and the commit then fails.
 PRAGMA defer_foreign_keys = true;
 
-CREATE TABLE listings_new (
+CREATE TABLE listings_copy AS SELECT * FROM listings;
+DROP TABLE listings;
+
+CREATE TABLE listings (
 	id TEXT PRIMARY KEY,
 	battle_id TEXT REFERENCES battles(id),          -- NULL = standalone (didn't battle)
 	entry_id TEXT UNIQUE REFERENCES entries(id),    -- one listing per battle beat; NULL for standalone
@@ -33,7 +39,7 @@ CREATE TABLE listings_new (
 	preview_mode TEXT            -- '30' | '60' | '120' | 'full' (how much buyers can hear)
 );
 
-INSERT INTO listings_new (
+INSERT INTO listings (
 	id, battle_id, entry_id, seller_id, status, price_cents, stems_price_cents, bpm, music_key, genre, moods,
 	file_key, file_name, file_size, file_format, tagged, stems_key, stems_name, stems_size, attested_at, buyer_id, sold_at, created_at, updated_at,
 	sample_disclosure, producer_signature, producer_signed_at, license_version, held_until, held_by,
@@ -45,10 +51,9 @@ SELECT
 	l.sample_disclosure, l.producer_signature, l.producer_signed_at, l.license_version, l.held_until, l.held_by,
 	l.listing_version, l.producer_credit, l.producer_entity, l.producer_capacity, l.rights_schedule, l.producer_acceptance_id,
 	(SELECT b.title FROM battles b WHERE b.id = l.battle_id)
-FROM listings l;
+FROM listings_copy l;
 
-DROP TABLE listings;
-ALTER TABLE listings_new RENAME TO listings;
+DROP TABLE listings_copy;
 CREATE INDEX listings_status ON listings(status, created_at);
 CREATE INDEX listings_seller ON listings(seller_id, status);
 CREATE INDEX listings_battle ON listings(battle_id);

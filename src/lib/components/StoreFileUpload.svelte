@@ -8,7 +8,8 @@
 		current,
 		accept,
 		label,
-		hint = ''
+		hint = '',
+		endpoint = '/api/store/upload'
 	}: {
 		listingId: string;
 		kind: 'file' | 'stems';
@@ -16,6 +17,7 @@
 		accept: string;
 		label: string;
 		hint?: string;
+		endpoint?: string;
 	} = $props();
 
 	let progress = $state<number | null>(null);
@@ -23,7 +25,7 @@
 	let input = $state<HTMLInputElement>();
 
 	async function api(body: object) {
-		const r = await fetch('/api/store/upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+		const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 		const data = await r.json().catch(() => ({}));
 		if (!r.ok) throw new Error(data.error || data.message || 'Upload failed.');
 		return data;
@@ -43,7 +45,7 @@
 				const chunk = file.slice(i * partBytes, Math.min(file.size, (i + 1) * partBytes));
 				let attempt = 0;
 				for (;;) {
-					const r = await fetch(`/api/store/upload?uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`, { method: 'PUT', body: chunk });
+					const r = await fetch(`${endpoint}?uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`, { method: 'PUT', body: chunk });
 					const data = await r.json().catch(() => ({}));
 					if (r.ok) {
 						parts.push({ partNumber: data.partNumber, etag: data.etag });
