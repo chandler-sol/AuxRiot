@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { guest, one, signup, sql, wavs } from './helpers';
+import { guest, one, signup, sql, stripeEvent, wavs } from './helpers';
 
 // Beats that didn't battle: the producer uploads a preview (choosing how much buyers hear),
 // finishes in the same listing editor (price, files, rights, signature), and it shows on the
 // store as "Fresh", with an All / Battled / Fresh filter.
 
-test('producer lists a beat that never battled', async ({ browser }) => {
+test('producer lists a beat that never battled, and it sells', async ({ browser, baseURL }) => {
 	const p = await signup(browser, 'fr');
 	const page = p.page;
 	const title = `Fresh Cut ${p.name.slice(-4)}`;
@@ -39,11 +39,14 @@ test('producer lists a beat that never battled', async ({ browser }) => {
 	const other = await signup(browser, 'fo');
 	expect((await other.page.goto(`/sell/${id}`))!.status()).toBe(403);
 
-	// Files and the seller checklist are covered elsewhere; set them up directly.
+	// The seller checklist is covered elsewhere; set it up directly.
 	sql(`UPDATE users SET seller_agreed_at = 1, seller_agreement_version = '2026-11-27-v5', legal_name = 'Fresh Producer' WHERE id = '${p.id}'`);
-	sql(`UPDATE listings SET file_key = 'robot/fresh.wav', file_name = 'fresh.wav', file_size = 100, file_format = 'wav' WHERE id = '${id}'`);
 	await page.reload();
 	await expect(page.locator('#title')).toHaveValue(title);
+	// The private full-quality file, through the real chunked upload.
+	await page.locator('input[type=file]').first().setInputFiles(wavs()[0]);
+	await expect.poll(() => one<{ file_key: string | null }>(`SELECT file_key FROM listings WHERE id = '${id}'`).file_key, { timeout: 30_000 }).toBeTruthy();
+	await page.reload();
 	await page.locator('#price').fill('40');
 	await page.locator('#writers').fill('Sole writer and producer, 100%.');
 	for (const k of ['samples', 'ai', 'voice', 'restrictions']) await page.locator(`input[name=${k}_has][value=none]`).check();
@@ -71,4 +74,29 @@ test('producer lists a beat that never battled', async ({ browser }) => {
 	await expect(g.locator('h1.title')).toContainText(title);
 	await expect(g.locator('.battled')).toHaveCount(0);
 	await expect(g.locator('.pvnote')).toContainText('1:00 preview');
+
+	// Someone buys it: checkout accepts a beat with no battle, all the way to SOLD.
+	sql(`UPDATE users SET payouts_enabled = 1, stripe_account_id = 'acct_robot' WHERE id = '${p.id}'`);
+	const b = other.page;
+	await b.goto(`/store/${id}/checkout`);
+	await b.locator('input[name=legal_name]').fill('Fresh Buyer');
+	await b.locator('input[name=agree]').check();
+	await b.locator('input[name=records]').check();
+	await b.locator('button.pay').click();
+	// The robot has no real Stripe key, so it stops exactly at Stripe and nowhere earlier.
+	await expect(b.locator('.error')).toContainText(/checkout couldn't start/i);
+	const o = one<{ id: string; amount_cents: number }>(`SELECT id, amount_cents FROM orders WHERE listing_id = '${id}' AND buyer_id = '${other.id}'`);
+	expect(o.amount_cents).toBe(4000);
+	const paid = { id: `cs_${o.id}`, payment_status: 'paid', payment_intent: `pi_${o.id}`, metadata: { order_id: o.id }, total_details: { amount_tax: 0 } };
+	expect((await stripeEvent(baseURL!, 'checkout.session.completed', paid)).status).toBe(200);
+	await b.goto('/purchases');
+	await expect(b.locator('main')).toContainText(title);
+	expect((await b.goto(`/purchases/${o.id}/license`))!.status()).toBe(200);
+	await expect(b.locator('main')).toContainText(`preview ${l.preview_key}`);
+	const dl = await b.request.get(`/purchases/${o.id}/download/file`);
+	expect(dl.status()).toBe(200);
+	expect((await dl.body()).length).toBeGreaterThan(1000);
+	await expect.poll(() => one(`SELECT status, sold_at IS NOT NULL AS sold FROM listings WHERE id = '${id}'`)).toEqual({ status: 'sold', sold: 1 });
+	await g.goto(`/store/${id}`);
+	await expect(g.locator('.stamp')).toHaveText(/sold/i);
 });
