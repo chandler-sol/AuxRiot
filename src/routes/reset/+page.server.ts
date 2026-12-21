@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { getEnv } from '#lib/server/util.ts';
 import { createSession, hashPassword } from '#lib/server/auth.ts';
+import { grantSignupBonus } from '#lib/server/campaigns.ts';
 import { consumeEmailToken, peekEmailToken } from '#lib/server/email.ts';
 
 export const load: PageServerLoad = async ({ url, platform }) => {
@@ -31,6 +32,7 @@ export const actions: Actions = {
 			),
 			env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId)
 		]);
+		await grantSignupBonus(env.DB, userId);
 		await createSession(env.DB, cookies, userId, url.protocol === 'https:');
 		redirect(303, '/battles');
 	}

@@ -6,6 +6,7 @@ import { unfinishedBallots } from '#lib/server/multibeat.ts';
 import { unreadNotifications } from '#lib/server/notifications.ts';
 import { TERMS_VERSION } from '#lib/server/acceptances.ts';
 import { currentAnnouncement, tapeLines } from '#lib/server/announcements.ts';
+import { campaignTape } from '#lib/server/campaigns.ts';
 import { consentRequired, countryOf, VIEW_CONSENT_COOKIE } from '#lib/server/consent.ts';
 
 export const load: LayoutServerLoad = async ({ locals, depends, cookies, request }) => {
@@ -20,7 +21,7 @@ export const load: LayoutServerLoad = async ({ locals, depends, cookies, request
 		// One on-site announcement at a time; dismissed ones never come back.
 		announcement: await currentAnnouncement(getEnv().DB, locals.user?.id ?? null, cookies),
 		// Announcement lines that also run on the scrolling tape.
-		tapeNews: await tapeLines(getEnv().DB, !!locals.user),
+		tapeNews: [...(await campaignTape(getEnv().DB)), ...(await tapeLines(getEnv().DB, !!locals.user))].slice(0, 4),
 		askViewConsent: consentRequired(countryOf(request)) && !cookies.get(VIEW_CONSENT_COOKIE),
 		// Beta test lab: an admin is browsing as a test producer and can switch back.
 		seedReturn: getEnv().ENVIRONMENT === 'beta' && !!cookies.get('seed_return'),

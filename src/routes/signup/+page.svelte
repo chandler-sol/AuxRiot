@@ -24,6 +24,7 @@
 		</div>
 	{/if}
 	<h1>Create your account</h1>
+	{#if data.bonus}<p class="success">Join now and get +{data.bonus} battle credits once you confirm your email.</p>{/if}
 	<OAuthButtons providers={data.providers} next={data.next} verb="Sign up" />
 	<form
 		method="POST"

@@ -10,6 +10,7 @@ import { formatOf } from '../battleformat.ts';
 import { notify } from './notifications.ts';
 import { getNumberSetting, JUDGE_ROUND_CAP_KEY } from './settings.ts';
 import { bookPromotion } from './promos.ts';
+import { boostAt } from './campaigns.ts';
 
 export const CREDITS = {
 	win: 100,
@@ -84,7 +85,8 @@ export async function awardBattle(db: D1Database, battleId: string, minVotes?: n
 	const mult = formatOf(fmt?.rounds).multiplier;
 	const out: AwardOutcome[] = [];
 	for (const r of rows.results) {
-		const amount = CREDITS[r.outcome] * mult;
+		const boost = await boostAt(db, 'battles', r.closed_at);
+		const amount = Math.round(CREDITS[r.outcome] * mult * boost.mult);
 		const earnedThatDay = await db
 			.prepare(
 				`SELECT COUNT(*) AS n FROM credit_ledger
@@ -96,7 +98,7 @@ export async function awardBattle(db: D1Database, battleId: string, minVotes?: n
 			out.push({ userId: r.user_id, amount: 0, awarded: false, reason: 'daily_cap' });
 			continue;
 		}
-		const isNew = await addCredits(db, r.user_id, amount, `battle_${r.outcome}`, battleId, '', r.closed_at);
+		const isNew = await addCredits(db, r.user_id, amount, `battle_${r.outcome}`, battleId, boost.title ? `${boost.mult}× ${boost.title}` : '', r.closed_at);
 		out.push({ userId: r.user_id, amount, awarded: isNew });
 	}
 	return out;
@@ -171,13 +173,15 @@ export async function awardJudges(db: D1Database, battleId: string) {
 		)
 		.bind(battleId, b.creator_id, b.challenger_id)
 		.all<{ voter_id: string }>();
+	const boost = await boostAt(db, 'judging', closedAt);
 	let paid = 0;
 	for (const { voter_id } of voters.results) {
 		const rounds = Math.min(b.rounds || 1, await judgeRoundsLeft(db, voter_id, battleId, closedAt));
 		if (rounds <= 0) continue;
-		if (await addCredits(db, voter_id, CREDITS.judge * rounds, 'judge_reward', battleId, '', closedAt)) {
+		const amount = Math.round(CREDITS.judge * rounds * boost.mult);
+		if (await addCredits(db, voter_id, amount, 'judge_reward', battleId, boost.title ? `${boost.mult}× ${boost.title}` : '', closedAt)) {
 			paid++;
-			await notify(db, { userId: voter_id, kind: 'judge_credits', text: `+${CREDITS.judge * rounds} credits for judging "${b.title}". Results are in.`, url: `/battles/${battleId}` }).catch(() => {});
+			await notify(db, { userId: voter_id, kind: 'judge_credits', text: `+${amount} credits for judging "${b.title}". Results are in.`, url: `/battles/${battleId}` }).catch(() => {});
 		}
 	}
 	return paid;
@@ -189,6 +193,7 @@ export async function awardOtJudges(db: D1Database, battleId: string, otRound: n
 	if (!b) return 0;
 	const now = Date.now();
 	const ref = `${battleId}:ot`;
+	const boost = await boostAt(db, 'judging', now);
 	const voters = await db
 		.prepare(
 			`SELECT rv.voter_id FROM round_votes rv JOIN users u ON u.id = rv.voter_id
@@ -199,9 +204,10 @@ export async function awardOtJudges(db: D1Database, battleId: string, otRound: n
 	let paid = 0;
 	for (const { voter_id } of voters.results) {
 		if ((await judgeRoundsLeft(db, voter_id, ref, now)) <= 0) continue;
-		if (await addCredits(db, voter_id, CREDITS.judge, 'judge_reward', ref, 'Overtime round', now)) {
+		const amount = Math.round(CREDITS.judge * boost.mult);
+		if (await addCredits(db, voter_id, amount, 'judge_reward', ref, boost.title ? `Overtime round · ${boost.mult}× ${boost.title}` : 'Overtime round', now)) {
 			paid++;
-			await notify(db, { userId: voter_id, kind: 'judge_credits', text: `+${CREDITS.judge} credits for judging the overtime round of "${b.title}".`, url: `/battles/${battleId}` }).catch(() => {});
+			await notify(db, { userId: voter_id, kind: 'judge_credits', text: `+${amount} credits for judging the overtime round of "${b.title}".`, url: `/battles/${battleId}` }).catch(() => {});
 		}
 	}
 	return paid;

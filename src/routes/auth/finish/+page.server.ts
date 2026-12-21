@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { grantSignupBonus } from '#lib/server/campaigns.ts';
 import { recordAcceptance, TERMS_VERSION } from '#lib/server/acceptances.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { getEnv, newId } from '#lib/server/util.ts';
@@ -69,6 +70,7 @@ export const actions: Actions = {
 		await recordAttempt(env.DB, locals.ip, salt, 'signup');
 		await applyCrewOnSignup(env.DB, cookies, id);
 		await createSession(env.DB, cookies, id, url.protocol === 'https:');
+		if (verified) await grantSignupBonus(env.DB, id);
 		if (!verified) {
 			const t = await createEmailToken(env.DB, id, 'verify');
 			if ('token' in t) await sendEmail(env, { to: email, ...verifyEmail(username, `${url.origin}/verify?token=${t.token}`, t.token) });
