@@ -48,6 +48,7 @@
 
 	<Player src={it.preview.src} peaks={it.preview.peaks} durationMs={it.preview.durationMs} name={it.title} accent={it.color} variant="compact" />
 	{#if details}<p class="mono details">{details}</p>{/if}
+	<p class="mono details">Public preview: {it.previewLabel}{it.battled ? "" : " · stays up after it sells"}</p>
 
 	<section class="buy" id="buy">
 		{#if it.hasStems && it.status !== 'sold'}

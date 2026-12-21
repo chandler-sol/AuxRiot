@@ -24,8 +24,17 @@
 	<p class="mono kicker">The store — exclusives only</p>
 	<h1 class="headline">Beats that <span>battled.</span></h1>
 	<p class="sub">One buyer per beat. When it sells, it's gone — and the battle gets a SOLD stamp.</p>
-	<p class="mono small links"><a href="/store/faq">Store FAQ</a> · <a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a> · <a class="sell" href="/sell/new">+ Sell a beat</a></p>
+	<p class="mono small links"><a href="/store/faq">Store FAQ</a> · <a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a></p>
 </section>
+
+<a class="sellcta" href="/sell/new">
+	<span class="sc-txt">
+		<span class="mono sc-k">Producers</span>
+		<span class="display sc-t">Sell your beats here.</span>
+		<span class="sc-s">Battled or not. Set your price, pick your preview, one buyer gets it exclusive.</span>
+	</span>
+	<span class="btn primary sc-btn">+ Sell a beat</span>
+</a>
 
 <nav class="tabs" data-sveltekit-noscroll>
 	<a href="/store" class="active">Beats</a>
@@ -114,7 +123,14 @@
 	.seg.on { border-color: var(--pink); color: var(--paper); }
 	.seg input { position: absolute; opacity: 0; pointer-events: none; }
 	.seg:focus-within { outline: 2px solid var(--pink); outline-offset: 2px; }
-	.sell { color: var(--pink); }
+	.sellcta { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 0 18px; padding: 18px 20px; border: 2px solid var(--pink); border-radius: var(--radius); background: linear-gradient(120deg, rgba(255, 61, 127, 0.16), rgba(255, 61, 127, 0.02) 70%); color: var(--paper); text-decoration: none; }
+	.sellcta:hover { background: linear-gradient(120deg, rgba(255, 61, 127, 0.26), rgba(255, 61, 127, 0.05) 70%); }
+	.sc-txt { display: grid; gap: 4px; min-width: 0; flex: 1 1 260px; }
+	.sc-k { color: var(--pink); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; }
+	.sc-t { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 0.95; }
+	.sc-s { color: var(--dim); font-size: 0.95rem; }
+	.sc-btn { min-height: 52px; padding: 2px 22px 0; font-size: 1.3rem; white-space: nowrap; }
+	@media (max-width: 480px) { .sc-btn { width: 100%; justify-content: center; } }
 	.filters .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 	.filters .row input { grid-column: 1 / -1; }
 	@media (min-width: 640px) { .filters .row { grid-template-columns: 1fr auto auto; } .filters .row input { grid-column: auto; } }

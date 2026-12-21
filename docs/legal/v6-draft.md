@@ -63,7 +63,9 @@ No wording change. For a Fresh beat, `{preview_id}` is filled in as `preview <fi
 **v6:**
 > AuxRiot may keep the listing online with a SOLD mark and its original public preview: for a battled beat, the battle's streaming excerpt of up to two minutes; for a Fresh beat, the preview length the producer chose when listing (30 seconds, 1 minute, 2 minutes or the full beat), as shown on the signed order.
 
-> ⚠️ **Lawyer check:** If a producer picks **Full** as the preview, the whole beat stays streamable after it sells. Options: (a) allow it, since the buyer saw this before paying, (b) cut a Full preview to two minutes once it sells. My recommendation is (b): it protects buyers and costs producers nothing after the sale. The code can do either; tell me which.
+**Decided:** the producer's chosen preview stays up after the sale, including a Full preview. The buyer sees the preview length on the listing and the signed order before paying, so it is part of the deal.
+
+> ⚠️ **Lawyer check:** Confirm that disclosing a full-length public preview before purchase is enough, and that the buyer doesn't need a separate acknowledgment at checkout when the preview is Full.
 
 ### §3 (same paragraph, portfolio sentence)
 
@@ -175,7 +177,7 @@ All payment for a service ordered through AuxRiot must go through AuxRiot. Askin
 
 ## Part 5 — Open questions for you
 
-1. **Full previews after sale** (Part 2): keep the full beat streamable after it sells, or cut it to 2:00? I recommend cutting to 2:00.
+1. ~~Full previews after sale~~: decided, the producer's choice stays.
 2. **Days in Service Terms § 4–5**: 7-day revision cap, 14 days + 7 days before an order auto-completes. Change any number.
 3. **Services outside the US**: US-only at launch (simplest), or add the EU/UK consent step.
 4. **Lawyer**: the escrow-style deposit (Part 1 §5) is the item that most needs a lawyer before services go live.
