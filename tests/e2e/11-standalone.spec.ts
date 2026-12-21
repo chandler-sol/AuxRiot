@@ -70,5 +70,5 @@ test('producer lists a beat that never battled', async ({ browser }) => {
 	await g.goto(`/store/${id}`);
 	await expect(g.locator('h1.title')).toContainText(title);
 	await expect(g.locator('.battled')).toHaveCount(0);
-	await expect(g.locator('.details').last()).toContainText('1:00 preview');
+	await expect(g.locator('.pvnote')).toContainText('1:00 preview');
 });
