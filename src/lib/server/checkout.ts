@@ -73,7 +73,8 @@ export async function startCheckout(
 		.first<ListingForSale>();
 	if (!l || l.status !== 'listed' || !l.price_cents || !l.file_key) return { error: 'This beat is no longer for sale.' };
 	if (l.seller_id === buyer.id) return { error: "You can't buy your own beat." };
-	if (!buyOpen(l.battle_status)) return { error: 'Buying opens when the battle ends.' };
+	// A Fresh beat (no battle) has no vote to wait for.
+	if (l.battle_id && !buyOpen(l.battle_status)) return { error: 'Buying opens when the battle ends.' };
 	if (!l.payouts_enabled || !l.stripe_account_id) return { error: `${l.seller_name} hasn't set up payouts yet, so this beat can't be bought right now.` };
 	if (!l.producer_signed_at || l.license_version !== STORE_DOCS_VERSION) return { error: `${l.seller_name} needs to sign the updated listing before this beat can be bought.` };
 	const stems = opts.stems && !!l.stems_key && !!l.stems_price_cents;
