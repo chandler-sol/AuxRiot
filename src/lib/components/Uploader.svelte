@@ -3,7 +3,7 @@
 	import { clock } from '#lib/format.ts';
 	import Player from './Player.svelte';
 
-	let { prepared = $bindable(null), maxSeconds = MAX_SECONDS, hint = '' }: { prepared: PreparedAudio | null; maxSeconds?: number; hint?: string } = $props();
+	let { prepared = $bindable(null), maxSeconds = MAX_SECONDS, hint = '', label = 'Choose your beat' }: { prepared: PreparedAudio | null; maxSeconds?: number; hint?: string; label?: string } = $props();
 	let lastFile: File | null = null;
 	let preparedFor = MAX_SECONDS;
 	// A different length was chosen after picking the file: prepare it again.
@@ -60,7 +60,7 @@
 			<strong>✓ {fileName}</strong>
 			<span class="muted small">Tap to choose a different file</span>
 		{:else}
-			<strong>Choose your beat</strong>
+			<strong>{label}</strong>
 			<span class="muted small">MP3, WAV, M4A, FLAC… {hint || `Max ${clock(maxSeconds)} — longer files get trimmed.`}</span>
 		{/if}
 	</label>

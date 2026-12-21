@@ -1,3 +1,4 @@
+import { canUsePacks, listPacks, PACK_VISIBLE } from '#lib/server/packs.ts';
 import { error, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { BADGE_SELECT, setCrew, verifiedCreator } from '#lib/server/crews.ts';
@@ -70,7 +71,7 @@ export const load: PageServerLoad = async ({ params, platform, locals }) => {
 
 	// Storefront: beats on sale first, then recent sales (SOLD stamps are social proof).
 	const store = await db
-		.prepare(`${ITEM_SELECT} WHERE l.seller_id = ? AND l.status IN ('listed', 'sold') AND b.status != 'removed'
+		.prepare(`${ITEM_SELECT} WHERE l.seller_id = ? AND l.status IN ('listed', 'sold') AND (b.id IS NULL OR b.status != 'removed')
 		          ORDER BY l.status = 'sold', l.updated_at DESC LIMIT 30`)
 		.bind(profile.id)
 		.all<ItemRow>();
@@ -80,6 +81,8 @@ export const load: PageServerLoad = async ({ params, platform, locals }) => {
 		.prepare(`SELECT COUNT(*) AS n FROM votes v JOIN battles b ON b.id = v.battle_id WHERE v.voter_id = ? AND b.status = 'closed' AND v.weight > 0`)
 		.bind(profile.id)
 		.first<{ n: number }>();
+
+	const packs = (await canUsePacks(db, locals.user)) ? await listPacks(getEnv(), `p.seller_id = ? AND ${PACK_VISIBLE}`, [profile.id], 'p.updated_at DESC', 12) : [];
 
 	const { socials, ...rest } = profile;
 	return {
@@ -91,6 +94,7 @@ export const load: PageServerLoad = async ({ params, platform, locals }) => {
 		}),
 		store: withBuy(store.results.map(toItem), checkoutLive(getEnv()), locals.user?.id ?? null),
 		services,
+		packs,
 		judged: judged?.n ?? 0,
 		meId: locals.user?.id ?? null,
 		isMe: locals.user?.id === profile.id,

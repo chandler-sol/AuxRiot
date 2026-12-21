@@ -23,6 +23,7 @@
 
 <nav class="tabs" data-sveltekit-noscroll>
 	<a href="/store">Beats</a>
+	{#if data.packsOn}<a href="/packs">Packs</a>{/if}
 	<a href="/services" class="active">Services</a>
 </nav>
 

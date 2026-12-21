@@ -13,7 +13,7 @@
 		copyright_block: 'A copyright notice blocked the files.'
 	};
 	// Just back from Stripe: the webhook usually lands within seconds. Re-check until the order shows as paid.
-	const waiting = $derived(data.orders.some((o) => o.id === data.highlight && o.status === 'pending'));
+	const waiting = $derived(data.orders.some((o) => o.id === data.highlight && o.status === 'pending') || data.packs.some((o) => o.status === 'pending'));
 	$effect(() => {
 		if (!waiting) return;
 		let tries = 0;
@@ -29,9 +29,9 @@
 <svelte:head><title>Your purchases · AuxRiot</title></svelte:head>
 
 <p class="mono muted kicker">Your purchases</p>
-<h1 class="headline">Your <span>beats.</span></h1>
+<h1 class="headline">Your <span>{data.packs.length ? 'sounds.' : 'beats.'}</span></h1>
 
-{#if !data.orders.length}
+{#if !data.orders.length && !data.packs.length}
 	<p class="muted">Nothing here yet. <a href="/store">Browse the store →</a></p>
 {/if}
 
@@ -89,10 +89,56 @@
 	{/each}
 </ul>
 
+{#if data.packs.length}
+	<h2 id="packs">Sound packs</h2>
+	<ul class="orders">
+		{#each data.packs as o (o.id)}
+			<li class="order pack-order" class:hl={o.id === data.highlightPack}>
+				<div class="top">
+					<div>
+						<a class="display t" href="/packs/{o.pack_id}">{o.title}</a>
+						<p class="mono small muted">by {o.seller} · non-exclusive · order {o.id.slice(0, 8).toUpperCase()}</p>
+					</div>
+					<p class="display price">{o.amount_cents ? money(o.amount_cents) : 'Free'}{#if o.tax_cents}<span class="mono small muted"> + {money(o.tax_cents)} tax</span>{/if}</p>
+				</div>
+				{#if o.status === 'pending'}
+					<p class="mono small wait">Confirming your payment with Stripe…</p>
+				{:else if o.status === 'refunding'}
+					<p class="mono small wait">Your refund is being processed.</p>
+				{:else if o.status === 'refunded'}
+					<p class="small muted">Refunded in full. Downloads are closed and the license has ended.</p>
+				{:else}
+					<div class="acts">
+						{#if o.blocked_at}<p class="small wait">Temporarily unavailable because of a copyright notice. Email hello@auxriot.com for a refund.</p>
+						{:else}<a class="btn primary" href="/purchases/pack/{o.id}/download" data-sveltekit-reload>Download pack (ZIP)</a>{/if}
+						<a class="btn" href="/purchases/pack/{o.id}/license" target="_blank">License</a>
+					</div>
+					{#if o.amount_cents && !o.first_download_at}
+						{#if confirmCancel === o.id}
+							<form method="POST" action="?/cancelPack" class="acts" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; confirmCancel = null; }; }}>
+								<input type="hidden" name="order_id" value={o.id} />
+								<button class="btn danger" disabled={busy}>{busy ? 'Canceling…' : 'Yes, cancel and refund me'}</button>
+								<button type="button" class="btn ghost" onclick={() => (confirmCancel = null)}>Keep it</button>
+							</form>
+						{:else}
+							<button type="button" class="btn ghost small-cancel" onclick={() => (confirmCancel = o.id)}>Cancel for a full refund</button>
+							<p class="small muted">You can cancel until you start the download.</p>
+						{/if}
+					{/if}
+				{/if}
+				{#if form?.id === o.id}
+					{#if form.error}<p class="error small">{form.error}</p>{:else if form.ok}<p class="success small">{form.ok}</p>{/if}
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{/if}
+
 <style>
 	.kicker { margin: 8px 0 10px; }
 	.headline { font-size: clamp(3rem, 14vw, 5rem); line-height: 0.9; margin: 0 0 20px; }
 	.headline span { color: var(--pink); }
+	.orders + h2 { margin-top: 28px; }
 	.orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 	.order { border: 1.5px solid var(--line-2); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; }
 	.order.hl { border-color: var(--pink); }

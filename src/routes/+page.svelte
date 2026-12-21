@@ -71,7 +71,7 @@
 <div class="tape-wrap" aria-hidden="true">
 	<div class="tape mono">
 		{#each [0, 1, 2, 3, 4, 5] as rep (rep)}
-			{#each TAPE as t, i (i)}<span>{t}</span><span>★</span>{/each}
+			{#each [...(data.tapeNews ?? []), ...TAPE] as t, i (i)}<span class:news={i < (data.tapeNews?.length ?? 0)}>{t}</span><span>★</span>{/each}
 		{/each}
 	</div>
 </div>
@@ -174,6 +174,7 @@
 	}
 	@keyframes scroll { to { transform: rotate(-2deg) translateX(-50%); } }
 	@media (prefers-reduced-motion: reduce) { .tape { animation: none; } }
+	.tape .news { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 	.hero-side { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
 	.featured { display: none; }

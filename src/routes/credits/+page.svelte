@@ -13,7 +13,8 @@
 		admin_clawback: 'Adjustment',
 		battle_void: 'Battle result reversed',
 		judge_reward: 'Judged a battle',
-		judge_void: 'Judging credits reversed'
+		judge_void: 'Judging credits reversed',
+		signup_bonus: 'Signup bonus'
 	};
 	const slots = $derived(Math.floor(data.balance / r.promoPrice));
 </script>
@@ -26,6 +27,13 @@
 	<span class="mono">credits</span>
 	<span class="mono worth">{slots > 0 ? `= ${slots} promo slot${slots === 1 ? '' : 's'} (${slots * r.promoHours} hours at the top of the feed)` : `${(r.promoPrice - data.balance).toLocaleString()} more for your first promo slot`}</span>
 </div>
+
+{#each data.boosts as c (c.id)}
+	<div class="boost">
+		<span class="display bx">{c.multiplier}×</span>
+		<span><strong>{c.title}</strong><br /><span class="small">{c.kind === 'battles' ? 'Battle' : 'Judging'} credits are multiplied on battles that finish through {new Date(c.endsAt - 1).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' })} (Eastern).</span></span>
+	</div>
+{/each}
 
 <section class="block">
 	<h2>How you earn</h2>
@@ -70,7 +78,7 @@
 				<li>
 					<span class="what">
 						<strong>{LABELS[l.reason] ?? l.reason}</strong>
-						{#if l.title}<a class="muted" href="/battles/{l.ref}">{l.creator} vs {l.challenger ?? '???'}</a>{:else if l.note}<span class="muted">{l.note}</span>{/if}
+						{#if l.title}<a class="muted" href="/battles/{l.ref}">{l.creator} vs {l.challenger ?? '???'}</a>{#if l.note}<span class="muted"> · {l.note}</span>{/if}{:else if l.note}<span class="muted">{l.note}</span>{/if}
 						<span class="mono muted when">{new Date(l.created_at).toLocaleDateString()}</span>
 					</span>
 					<span class="display amt" class:neg={l.amount < 0}>{l.amount > 0 ? '+' : ''}{l.amount.toLocaleString()}</span>
@@ -83,6 +91,8 @@
 </section>
 
 <style>
+	.boost { display: flex; align-items: center; gap: 14px; margin: 14px 0; padding: 12px 16px; border: 2px solid var(--pink); border-radius: var(--radius); }
+	.bx { color: var(--pink); font-size: 2.2rem; line-height: 1; }
 	.kicker { margin: 8px 0 10px; }
 	.wallet { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-radius: var(--radius); padding: 18px 18px 14px; }
 	.bal { font-size: clamp(3.6rem, 18vw, 5.6rem); line-height: 0.9; color: var(--pink); }

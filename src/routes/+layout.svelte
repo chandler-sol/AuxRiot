@@ -6,6 +6,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import AnnouncementModal from '#lib/components/AnnouncementModal.svelte';
 
 	let { children, data }: LayoutProps = $props();
 	let menuOpen = $state(false);
@@ -134,6 +135,12 @@
 							<span class="nm-t">$ Sell it</span>
 							<span class="nm-s">Put it straight on the store. One buyer gets it exclusive.</span>
 						</a>
+						{#if data.packsOn}
+							<a class="nm" href="/sell/pack" onclick={() => (newOpen = false)}>
+								<span class="nm-t">Sell a pack</span>
+								<span class="nm-s">Loops or drum kits. Many people can buy the same pack.</span>
+							</a>
+						{/if}
 					</div>
 				</details>
 			{:else}
@@ -163,6 +170,10 @@
 			{/if}
 		</div>
 	</div>
+{/if}
+
+{#if data.announcement && !/\/checkout$|^\/admin\/announcements|^\/terms\/updated/.test(page.url.pathname)}
+	{#key data.announcement.id}<AnnouncementModal announcement={data.announcement} />{/key}
 {/if}
 
 {#if data.askViewConsent && !page.url.pathname.startsWith('/cookies')}

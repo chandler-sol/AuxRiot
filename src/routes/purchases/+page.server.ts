@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { getEnv } from '#lib/server/util.ts';
 import { cancelBeforeDelivery, DELIVERY_DAYS, refundOrder } from '#lib/server/checkout.ts';
+import { cancelPackOrder } from '#lib/server/packs.ts';
 import { formatDeadline } from '#lib/server/bizdays.ts';
 
 export const load: PageServerLoad = async ({ locals, url, depends }) => {
@@ -22,7 +23,17 @@ export const load: PageServerLoad = async ({ locals, url, depends }) => {
 			download_count: number; first_download_at: number | null; delivered_at: number | null; files_available_at: number | null; blocked_at: number | null;
 			block_deadline: number | null; refund_reason: string | null; file_format: string | null; has_stems: number; battle_id: string | null; listing_id: string; title: string; seller: string;
 		}>();
+	const packs = await getEnv()
+		.DB.prepare(
+			`SELECT o.id, o.pack_id, o.status, o.title, o.amount_cents, o.tax_cents, o.paid_at, o.first_download_at, p.cover_key, p.blocked_at, u.username AS seller
+			 FROM pack_orders o JOIN packs p ON p.id = o.pack_id JOIN users u ON u.id = o.seller_id
+			 WHERE o.buyer_id = ? AND (o.status IN ('paid', 'refunding', 'refunded') OR (o.id = ? AND o.status = 'pending')) ORDER BY o.created_at DESC LIMIT 200`
+		)
+		.bind(locals.user.id, url.searchParams.get('pack') ?? '')
+		.all<{ id: string; pack_id: string; status: string; title: string; amount_cents: number; tax_cents: number; paid_at: number | null; first_download_at: number | null; cover_key: string | null; blocked_at: number | null; seller: string }>();
 	return {
+		packs: packs.results,
+		highlightPack: url.searchParams.get('pack'),
 		highlight: url.searchParams.get('order'),
 		orders: rows.results.map((o) => ({
 			...o,
@@ -37,6 +48,14 @@ const mine = async (id: string, userId: string) =>
 	getEnv().DB.prepare('SELECT id, status, blocked_at FROM orders WHERE id = ? AND buyer_id = ?').bind(id, userId).first<{ id: string; status: string; blocked_at: number | null }>();
 
 export const actions: Actions = {
+	/** Sound packs: full refund until the first download starts. */
+	cancelPack: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
+		const id = String((await request.formData()).get('order_id') ?? '');
+		const r = await cancelPackOrder(getEnv(), id, locals.user.id);
+		if ('error' in r) return fail(400, { error: r.error, id });
+		return { ok: 'Canceled. Your full refund is on its way; your bank decides when it posts.', id };
+	},
 	/** Store Terms §6: cancel before the first delivery for a full refund. */
 	cancel: async ({ request, locals }) => {
 		if (!locals.user) redirect(303, '/login');

@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { grantSignupBonus } from '#lib/server/campaigns.ts';
 import type { RequestHandler } from './$types';
 import { getEnv, newId } from '#lib/server/util.ts';
 import { createSession, recordSignals } from '#lib/server/auth.ts';
@@ -53,6 +54,7 @@ export const GET: RequestHandler = async ({ params, url, cookies, locals }) => {
 				env.DB.prepare('INSERT OR IGNORE INTO oauth_accounts (provider, provider_user_id, user_id) VALUES (?, ?, ?)').bind(provider, p.id, byEmail.id),
 				env.DB.prepare('UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?').bind(Date.now(), byEmail.id)
 			]);
+			await grantSignupBonus(env.DB, byEmail.id);
 			return loginAs(byEmail);
 		}
 	}

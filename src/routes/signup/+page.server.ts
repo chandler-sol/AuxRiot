@@ -7,6 +7,7 @@ import { overLimit, recordAttempt } from '#lib/server/ratelimit.ts';
 import { enabledProviders } from '#lib/server/oauth.ts';
 import { describeHours, getVoterMinAgeHours } from '#lib/server/settings.ts';
 import { createEmailToken, sendEmail, verifyEmail } from '#lib/server/email.ts';
+import { grantSignupBonus, liveCampaigns } from '#lib/server/campaigns.ts';
 import { applyCrewOnSignup, crewFromCookie } from '#lib/server/crews.ts';
 
 function safeNext(next: string | null) {
@@ -21,6 +22,7 @@ export const load: PageServerLoad = async ({ locals, platform, url, cookies }) =
 		providers: enabledProviders(env),
 		next: url.searchParams.get('next') ?? '',
 		voterWait: describeHours(await getVoterMinAgeHours(env.DB, env)),
+		bonus: (await liveCampaigns(env.DB)).filter((c) => c.kind === 'signup').sort((a, b) => b.bonus - a.bonus)[0]?.bonus ?? 0,
 		// Came through a verified creator's crew link.
 		crew: await crewFromCookie(env.DB, cookies)
 	};
@@ -67,6 +69,7 @@ export const actions: Actions = {
 		await recordAcceptance(env, { kind: 'site_terms', userId: id, docVersion: TERMS_VERSION, statement: "I'm 18 or older and agree to the Terms and Privacy Policy.", request });
 		await recordSignals(env.DB, id, locals.ip, locals.deviceId, env.SIGNAL_SALT ?? 'dev-salt');
 		await applyCrewOnSignup(env.DB, cookies, id);
+		await grantSignupBonus(env.DB, id); // only pays once the email is confirmed (beta confirms at signup)
 		await recordAttempt(env.DB, locals.ip, salt, 'signup');
 		await createSession(env.DB, cookies, id, url.protocol === 'https:');
 

@@ -6,6 +6,7 @@ What v6 covers:
 
 1. **Fresh beats**: beats sold on the store that never battled (Store Terms §1, §2; License §1, §3; seller checklist).
 2. **Services**: mixing, mastering and other custom work paid through AuxRiot: 50% deposit held by AuxRiot, delivery on AuxRiot, 50% balance, tiered refunds (new Service Terms).
+3. **Sound packs**: loops and drum kits, sold non-exclusively to many buyers (new Store Terms section and a new Sound Pack License).
 
 Items marked **⚠️ Lawyer check** need a lawyer before launch.
 
@@ -19,7 +20,7 @@ Items marked **⚠️ Lawyer check** need a lawyer before launch.
 > These terms cover beat licenses only. Mixing, mastering or other commissioned work would require separate terms before purchase.
 
 **v6:**
-> These terms cover exclusive beat licenses. Mixing, mastering and other custom work bought through AuxRiot is covered by the AuxRiot Service Terms, which apply alongside these terms for that order.
+> These terms cover exclusive beat licenses and, where § 11 says so, sound packs. Mixing, mastering and other custom work bought through AuxRiot is covered by the AuxRiot Service Terms, which apply alongside these terms for that order.
 
 ### §2 One beat and one buyer (1st paragraph)
 
@@ -175,7 +176,96 @@ All payment for a service ordered through AuxRiot must go through AuxRiot. Askin
 
 ---
 
-## Part 5 — Open questions for you
+## Part 5 — NEW: Store Terms § 11, Sound packs
+
+> ### 11 Sound packs
+>
+> **What they are.** A sound pack is a ZIP of loops, drum sounds or similar material that a seller licenses to many buyers under the AuxRiot Sound Pack License. Packs are non-exclusive. The one-buyer rules, reservation, 14-day delivery window and exclusive activation in § 2 and § 6 don't apply to packs, and neither does the Exclusive Beat License.
+>
+> **Listing a pack.** A seller needs a confirmed email, working payouts and an accepted signature for each version of the pack. The seller must own the sounds or have written permission to license them as standalone sounds. The seller decides whether credit is required, and the listing and license show that choice before purchase. The cover, demo, contents list and sample sounds must honestly describe the ZIP.
+>
+> **Changes.** A seller can change or withdraw a pack at any time. Earlier buyers keep the version and license they got.
+>
+> **Price and fee.** AuxRiot's fee and card processing apply to pack sales the same way as beat sales (§ 4). The seller sees the estimated net amount before listing.
+>
+> **Free packs.** Free packs are available to sellers who have reached the number of completed sales shown on the listing page, or to everyone during a promotion. AuxRiot may change that number, limit file size, or end a promotion for new listings. Free packs use the same license and need an account.
+>
+> **Refunds.** A buyer can cancel a paid pack for a full refund until they start the first download. After that, refunds are for files that are broken, missing or materially different from the listing, for a valid rights problem, or where the law requires one. AuxRiot may offer a working replacement first. When a buyer cancels before downloading, AuxRiot returns its fee and the seller carries the card processing cost that the processor doesn't return.
+>
+> **Copyright notices.** AuxRiot may take a pack down and pause its downloads while it reviews a valid notice. A buyer whose download is paused can ask for a full refund.
+
+> ⚠️ **Lawyer check:** A buyer who starts a download that fails is past the no-questions refund. We treat a failed download as "broken files" and replace or refund it. Confirm the wording makes that clear enough.
+
+> ⚠️ **Lawyer check:** Buyers may put pack sounds in beats they later sell on AuxRiot as *exclusive*. The license (§ 4) says to disclose that. Confirm the Exclusive Beat License and seller checklist also need a line saying "exclusive" covers the beat, not non-exclusive sounds inside it.
+
+---
+
+## Part 6 — NEW: Sound Pack License
+
+The words in {braces} are filled in for each order.
+
+### AuxRiot Sound Pack License
+
+*For loops, drum kits and other sound packs • Non-exclusive*
+
+| | |
+| --- | --- |
+| Pack maker (licensor) | {seller} |
+| Buyer (licensee) | {buyer} |
+| Pack | {pack} |
+| Files | {files} |
+| License price | {price} |
+| Order | {order} • {date} |
+| Credit | {credit_rule} |
+| License version | {version} |
+
+##### 1 What you get
+
+The pack maker gives you a worldwide, perpetual, non-exclusive license to use the sounds in the pack in your own music and audio projects. You can release, stream, sell, perform, broadcast and license those projects, for clients too, with no limit on copies or streams. There are no royalties and no further payments to the pack maker for uses this license allows.
+
+Your license starts when your order is complete. It stays yours even if the pack is later changed, repriced or taken down.
+
+##### 2 Non-exclusive
+
+Other people can buy the same pack and use the same sounds. You don't own the sounds themselves; the pack maker keeps those rights. You own what you add: your arrangement, your performance and your finished recording, subject to other people's rights in the same sounds.
+
+##### 3 Credit
+
+{credit_rule} If credit is required and you miss it by accident, fix it in the next reasonably available update after you notice or are told.
+
+##### 4 What you can't do
+
+- Resell, give away, share, upload or sublicense the sounds as sounds: alone, in another pack or library, in a sampler instrument, or with only small changes such as pitch, tempo or format.
+- Publish a loop from the pack by itself, or with only small changes, as a finished song or beat.
+- Register a sound or loop from the pack by itself in Content ID, a trademark or a copyright registration, or claim that someone else's lawful use of the same sound infringes yours. Your finished song can be registered; tell the service which parts are licensed, non-exclusive material.
+- Use the sounds to train, fine-tune or build a dataset for a machine learning or AI model.
+- Use the sounds in an unlawful way.
+
+Collaborators may use the sounds while working on your project. They need their own license to use them in other projects.
+
+If you sell or license a beat that contains sounds from the pack, for example on AuxRiot, you may pass on the right to use that beat. Say in your listing that it contains non-exclusive sounds, and don't promise your buyer that nobody else can use them.
+
+##### 5 The pack maker's promises
+
+The pack maker promises that they made the sounds or have written permission to license them as described here, that the pack matches its listing, and that lawful use under this license needs no other permission or payment to them or, to their knowledge, to anyone else.
+
+##### 6 Delivery and refunds
+
+You can cancel for a full refund until you start your first download. After that, refunds are for files that are broken, missing or materially different from the listing, or where the law gives you that right. Contact hello@auxriot.com with your order number. We may offer a working replacement first. A refund ends this license and you must stop using and delete the files. Songs you released before the refund, made in good faith, may stay up when the refund was for a problem you didn't cause.
+
+Keep your own copies. We aim to keep downloads available from your purchases page, but we can't promise it forever. If we get a valid copyright notice about a pack, we may block its download while it is reviewed.
+
+##### 7 Breaking the rules
+
+If you seriously break § 4 and don't fix it within 10 days of a written notice, the pack maker can end this license for future use. Projects released earlier that followed the license aren't affected.
+
+##### 8 The parties
+
+This license is between the pack maker and the buyer. AuxRiot, operated by Chandler Solomon in Waxhaw, North Carolina, arranges the sale, takes payment, delivers the files and handles refunds under the Store Terms. The Store Terms cover liability, governing law and disputes. If a part of this license can't be enforced, the rest still applies. Rights you have under consumer law aren't limited by this license.
+
+---
+
+## Part 7 — Open questions for you
 
 1. ~~Full previews after sale~~: decided, the producer's choice stays.
 2. **Days in Service Terms § 4–5**: 7-day revision cap, 14 days + 7 days before an order auto-completes. Change any number.

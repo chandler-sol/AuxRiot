@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { getEnv } from '#lib/server/util.ts';
 import { CREDITS, getMinVotes } from '#lib/server/credits.ts';
+import { liveCampaigns } from '#lib/server/campaigns.ts';
 import { getNumberSetting, JUDGE_ROUND_CAP_KEY } from '#lib/server/settings.ts';
 
 export const load: PageServerLoad = async ({ locals, platform, url }) => {
@@ -32,5 +33,8 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 		getMinVotes(db)
 	]);
 	const judgeCap = await getNumberSetting(db, JUDGE_ROUND_CAP_KEY, CREDITS.judgeDailyCap);
-	return { balance: me?.credits ?? 0, ledger: ledger.results, promotable: promotable.results, rules: CREDITS, minVotes, judgeCap };
+	const boosts = (await liveCampaigns(db))
+		.filter((c) => c.kind !== 'signup')
+		.map((c) => ({ id: c.id, kind: c.kind, title: c.title, multiplier: c.multiplier, endsAt: c.ends_at }));
+	return { boosts, balance: me?.credits ?? 0, ledger: ledger.results, promotable: promotable.results, rules: CREDITS, minVotes, judgeCap };
 };
