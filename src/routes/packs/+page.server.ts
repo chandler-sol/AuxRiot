@@ -26,6 +26,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		packs: await listPacks(env, where.join(' AND '), binds, SORTS[sort]),
 		filters: { q, kind, genre, free, sort },
 		genres: GENRES,
-		og: { title: 'Loops & drum kits · AuxRiot', description: 'Sound packs made by producers who battle. Royalty-free loops and drum kits.' }
+		og: { title: 'Loops, presets & drum kits · AuxRiot', description: 'Sound packs made by producers who battle. Royalty-free loops, presets and drum kits.' }
 	};
 };

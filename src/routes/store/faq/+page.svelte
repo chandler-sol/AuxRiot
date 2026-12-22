@@ -1,6 +1,22 @@
 <script lang="ts">
 	// Plain-language answers to the Store Terms and Exclusive Beat License (version 6).
 	// If one of these ever disagrees with the documents, the documents win (said on the page).
+	import type { PageProps } from './$types';
+	let { data }: PageProps = $props();
+	// Shown only while packs are open.
+	const packs = {
+		h: 'Sound packs',
+		qs: [
+			{ q: 'What is a sound pack?', a: 'Loops, presets and drum kits made by producers on AuxRiot, sold as one ZIP. Find them under <a href="/packs">Packs</a>.' },
+			{ q: 'Are packs exclusive like beats?', a: 'No. Many people can buy the same pack and use the same sounds. Beats are the exclusive ones: one buyer each.' },
+			{ q: 'What can I do with the sounds?', a: 'Use them in your own songs and beats and release those. You can\'t resell or share the sounds themselves: not as loops, presets, kits or another pack. The <a href="/store/pack-license">Sound Pack License</a> has the full rules.' },
+			{ q: 'Do I have to credit the maker?', a: 'Only if the pack says so. Each maker decides.' },
+			{ q: 'Will the presets work for me?', a: 'Check what\'s inside on the pack page first. Presets need the plugin they were made for, and the plugin isn\'t included.' },
+			{ q: 'Can I get a refund on a pack?', a: 'Yes, in full, until your first download starts. After that, only if the files are broken, missing or not what was described, or the maker didn\'t have the rights to them.' },
+			{ q: 'Can I sell a pack?', a: 'Yes, once <a href="/settings/payouts">payouts</a> are set up. <a href="/sell/pack">Build it here</a>: add a cover, a demo, a few sounds to show off and one ZIP. Loops, presets and drums can go in the same pack. Only include sounds and presets you made or have the right to sell. AuxRiot takes 20%, and card processing comes out of your share.' },
+			{ q: 'Can I give a pack away?', a: 'Free packs unlock after you make some sales on AuxRiot. The pack page shows how many you need.' }
+		]
+	};
 	const sections: { h: string; qs: { q: string; a: string }[] }[] = [
 		{
 			h: 'Buying a beat',
@@ -67,9 +83,9 @@
 
 <p class="mono muted kicker"><a href="/store">← The store</a></p>
 <h1 class="headline">Store <span>questions.</span></h1>
-<p class="sub">Plain-English answers about buying and selling exclusive beats. The <a href="/store/terms">Store Terms</a> and <a href="/store/license">Exclusive Beat License</a> are the official versions; if anything here differs, they win.</p>
+<p class="sub">Plain-English answers about buying and selling{data.packsOn ? ' beats and sound packs' : ' exclusive beats'}. The <a href="/store/terms">Store Terms</a> and <a href="/store/license">Exclusive Beat License</a> are the official versions; if anything here differs, they win.</p>
 
-{#each sections as s (s.h)}
+{#each data.packsOn ? [...sections.slice(0, -1), packs, ...sections.slice(-1)] : sections as s (s.h)}
 	<section>
 		<h2>{s.h}</h2>
 		{#each s.qs as item (item.q)}

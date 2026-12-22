@@ -13,11 +13,11 @@
 	}
 </script>
 
-<svelte:head><title>Loops & drum kits · AuxRiot</title></svelte:head>
+<svelte:head><title>Loops, presets & drum kits · AuxRiot</title></svelte:head>
 
 <p class="mono muted kicker">The store — sound packs</p>
 <h1 class="headline">Loops <span>& drums.</span></h1>
-<p class="muted lede">Royalty-free sounds from producers on AuxRiot. Packs are non-exclusive: anyone can buy them and use them in their own music. <a href="/store/pack-license">Sound Pack License</a></p>
+<p class="muted lede">Royalty-free loops, presets and drums from producers on AuxRiot. Packs are non-exclusive: anyone can buy them and use them in their own music. <a href="/store/pack-license">Sound Pack License</a></p>
 
 <a class="sellcta" href="/sell/pack">
 	<span class="display">Got sounds? Sell a pack.</span>

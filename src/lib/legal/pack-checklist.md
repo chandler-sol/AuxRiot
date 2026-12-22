@@ -1,6 +1,6 @@
 # AuxRiot Pack Maker Checklist
 
-Version 6 · Draft
+Version 6 · Effective December 22, 2026
 
 ## Sign each pack version
 
