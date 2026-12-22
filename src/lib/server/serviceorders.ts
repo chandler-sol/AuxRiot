@@ -91,7 +91,7 @@ export async function sendQuote(env: Env, c: Conversation, seller: SessionUser, 
 	if (q.files.length < 3) return { error: 'List the files the buyer gets.' };
 	if (!Number.isInteger(q.revisions) || q.revisions < 0 || q.revisions > 10) return { error: 'Revisions must be a number from 0 to 10.' };
 	if (!Number.isInteger(q.days) || q.days < 1 || q.days > 60) return { error: 'Delivery must be 1 to 60 days.' };
-	if (!Number.isInteger(q.priceCents) || q.priceCents < MIN_SERVICE_CENTS || q.priceCents > MAX_SERVICE_CENTS) return { error: 'The price must be from $20 to $10,000.' };
+	if (!Number.isInteger(q.priceCents) || q.priceCents < MIN_SERVICE_CENTS || q.priceCents > MAX_SERVICE_CENTS) return { error: 'The price must be from $20 to $500.' };
 	if (q.legalName.length < 3) return { error: 'Type your full legal name to sign the quote.' };
 	if (!q.agreed) return { error: 'Tick the box to sign the quote.' };
 

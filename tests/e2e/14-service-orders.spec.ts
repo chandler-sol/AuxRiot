@@ -41,6 +41,7 @@ test('services: quote, deposit, deliver, revise, pay, refunds and deadlines', as
 	expect((await b.page.goto('/services/terms'))!.status()).toBe(404);
 	setting('1');
 	expect((await action(b.page, `/messages/${cid}`, 'quote', q)).type).toBe('failure'); // buyers can't quote
+	expect((await action(s.page, `/messages/${cid}`, 'quote', { ...q, price: '501' })).type).toBe('failure'); // over the launch limit
 
 	// Quote through the real form.
 	await s.page.reload();
