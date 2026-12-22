@@ -80,7 +80,8 @@ test('producer lists a beat that never battled, and it sells', async ({ browser,
 	await expect(g.locator('h1.title')).toContainText(title);
 	await expect(g.locator('.battled')).toHaveCount(0);
 	await expect(g.locator('.pvnote')).toContainText('1:00 preview');
-	await expect(g.locator('.shared')).toContainText('Dusty Drums kit by Robo Loops'); // before anyone pays
+	await expect(g.locator('.shared')).toContainText('Includes samples or shared sounds');
+	expect(await g.content()).not.toContain('Dusty Drums'); // the sources stay private until a sale
 
 	// Someone buys it: checkout accepts a beat with no battle, all the way to SOLD.
 	sql(`UPDATE users SET payouts_enabled = 1, stripe_account_id = 'acct_robot' WHERE id = '${p.id}'`);
@@ -91,7 +92,10 @@ test('producer lists a beat that never battled, and it sells', async ({ browser,
 	await b.locator('input[name=agree]').check();
 	await b.locator('input[name=records]').check();
 	await b.locator('input[name=us]').check();
-	await expect(b.locator('.shared')).toContainText('Dusty Drums kit');
+	await expect(b.locator('.shared')).toContainText('samples or shared sounds');
+	const early = await (await b.request.get(`/store/${id}/checkout`)).text(); // the page and the data behind it
+	expect(early).not.toContain('Dusty Drums');
+	expect(early).not.toContain('Sole writer and producer');
 	await expect(b.locator('button.pay')).toBeDisabled();
 	const skipped = await b.evaluate(async () => {
 		const body = new URLSearchParams({ legal_name: 'Fresh Buyer', agree: 'on', records: 'on', us: 'on' });
@@ -109,12 +113,14 @@ test('producer lists a beat that never battled, and it sells', async ({ browser,
 	expect((await stripeEvent(baseURL!, 'checkout.session.completed', paid)).status).toBe(200);
 	await b.goto('/purchases');
 	await expect(b.locator('main')).toContainText(title);
+	await expect(b.locator('.inside')).toContainText('Dusty Drums kit'); // paid, not downloaded yet
 	expect((await b.goto(`/purchases/${o.id}/license`))!.status()).toBe(200);
 	await expect(b.locator('main')).toContainText(new RegExp(`preview ${l.preview_key}, Full, \\d+:\\d\\d`));
 	await expect(b.locator('main')).toContainText('Shared, non-exclusive sounds: Dusty Drums kit');
 	await expect(b.locator('main')).toContainText('Version 6');
 	const signed = one<{ statement: string }>(`SELECT statement FROM acceptances WHERE kind = 'order' AND subject_id = '${o.id}'`).statement;
 	expect(signed).toContain('anyone can still stream this entire beat');
+	expect(signed).toContain('named on my license after I pay');
 	expect(signed).toContain('My billing address is in the United States');
 	const dl = await b.request.get(`/purchases/${o.id}/download/file`);
 	expect(dl.status()).toBe(200);

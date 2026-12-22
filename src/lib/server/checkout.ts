@@ -9,7 +9,7 @@ import { sendEmail, layout } from './email.ts';
 import { businessDeadline, formatDeadline } from './bizdays.ts';
 import { recordAcceptance } from './acceptances.ts';
 import { merchantInfo } from './merchant.ts';
-import { buyerStatement, FULL_PREVIEW_ACK, parseRights, RECORDS_CONSENT, rightsText, US_CONFIRM } from '#lib/signing.ts';
+import { buyerStatement, FULL_PREVIEW_ACK, parseRights, RECORDS_CONSENT, rightsPublic, rightsText, SOUNDS_NOTE, US_CONFIRM } from '#lib/signing.ts';
 import { fileLine, previewLine } from '#lib/license.ts';
 
 /**
@@ -115,7 +115,7 @@ export async function startCheckout(
 	};
 	const beatAndPackage = `"${l.title}"${l.rounds > 1 ? ` (round ${l.round})` : ''}, ${stems ? 'Exclusive + Stems' : 'Exclusive'}`;
 	const total = `$${(split.paidCents / 100).toFixed(2)}`;
-	const statement = `${buyerStatement(beatAndPackage, total)}\n${RECORDS_CONSENT}\n${US_CONFIRM}${fullPreview ? `\n${FULL_PREVIEW_ACK}` : ''}`;
+	const statement = `${buyerStatement(beatAndPackage, total)}${rightsPublic(parseRights(l.rights_schedule))?.sounds ? ` ${SOUNDS_NOTE}` : ''}\n${RECORDS_CONSENT}\n${US_CONFIRM}${fullPreview ? `\n${FULL_PREVIEW_ACK}` : ''}`;
 	const acceptanceId = await recordAcceptance(env, {
 		kind: 'order', userId: buyer.id, subjectId: orderId, docVersion: STORE_DOCS_VERSION, signerName: name, capacity, entity: entity || null, statement, request: opts.request,
 		snapshot: { listing_id: l.id, listing_version: l.listing_version, price_cents: split.paidCents, stems, manifest, merchant: merchant.line, producer_acceptance_id: l.producer_acceptance_id }

@@ -20,7 +20,7 @@ Sections 2, 3 and 6 apply only to beats. Section 11 applies only to packs. All o
 
 Battle beats can sell after voting ends. A beat listed without a battle (“Fresh”) can sell immediately. Exclusive and Exclusive + Stems give the same rights. Stems are separate audio tracks. You get a stems ZIP only if listed.
 
-Sellers must list the full-length WAV or MP3, tag status, files, price, preview, uses, other rights holders and limits. Before purchase, we show which sounds are shared and non-exclusive. We save that list in the signed rights schedule.
+Sellers must list the full-length WAV or MP3, tag status, files, price, preview, uses, other rights holders and limits. Before purchase, we show whether a beat includes samples or shared, non-exclusive sounds, and any limits on your use. After payment and before delivery, the rights schedule on your order names them, with sources, writers and required credits. You can review it and cancel for a full refund until delivery under § 6.
 
 Confirmed payment reserves both options for one buyer. We promptly void or refund any duplicate charge without granting another license. First delivery under § 6 closes both options permanently. The chosen public preview stays playable after sale under Beat License § 3. It is separate from the private files.
 

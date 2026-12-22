@@ -49,7 +49,13 @@
 	<Player src={it.preview.src} peaks={it.preview.peaks} durationMs={it.preview.durationMs} name={it.title} accent={it.color} variant="compact" />
 	{#if details}<p class="mono details">{details}</p>{/if}
 	<p class="mono pvnote">Public preview: {it.previewLabel}{it.battled ? "" : " · stays up after it sells"}</p>
-	{#if data.sharedSounds}<p class="small shared"><strong>Shared sounds:</strong> {data.sharedSounds === 'none' ? 'none, says the producer.' : `${data.sharedSounds} Other people can use these sounds too.`}</p>{/if}
+	{#if data.rightsPublic && (data.rightsPublic.sounds || data.rightsPublic.ai || data.rightsPublic.limits)}
+		<p class="small shared">
+			{#if data.rightsPublic.sounds}Includes samples or shared sounds. Details unlock for the buyer.{/if}
+			{#if data.rightsPublic.ai}Parts are AI-generated.{/if}
+			{#if data.rightsPublic.limits}<strong>Limits on use:</strong> {data.rightsPublic.limits}{/if}
+		</p>
+	{/if}
 
 	<section class="buy" id="buy">
 		{#if it.hasStems && it.status !== 'sold'}

@@ -3,7 +3,7 @@ import { newId, sha256 } from './util.ts';
 /** Site Terms of Service + Privacy Policy version. Bump on a material change: users accept again. */
 export const TERMS_VERSION = '2026-11-27-v5';
 
-export type AcceptanceKind = 'seller_account' | 'listing' | 'order' | 'site_terms' | 'pack' | 'pack_order';
+export type AcceptanceKind = 'seller_account' | 'listing' | 'order' | 'site_terms' | 'pack' | 'pack_order' | 'service_quote' | 'service_order';
 
 /**
  * Keep an electronic signature/acceptance record: who, what exact words, which document

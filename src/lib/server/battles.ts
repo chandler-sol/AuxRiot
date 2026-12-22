@@ -46,7 +46,7 @@ export interface UploadedAudio {
  * Validate an MP3 produced by the in-browser encoder and store it in R2.
  * The browser already trimmed to 2:00; we re-check from the actual frames.
  */
-export async function storeAudio(bucket: R2Bucket, file: File, peaksRaw: string, limits: { maxMs?: number; maxBytes?: number } = {}): Promise<UploadedAudio | string> {
+export async function storeAudio(bucket: R2Bucket, file: File, peaksRaw: string, limits: { maxMs?: number; maxBytes?: number; /** private folder instead of the public beats/ */ folder?: string } = {}): Promise<UploadedAudio | string> {
 	const maxMs = limits.maxMs ?? MAX_DURATION_MS;
 	if (!(file instanceof File) || file.size === 0) return 'Missing audio file.';
 	if (file.size > (limits.maxBytes ?? MAX_UPLOAD_BYTES)) return 'Audio file is too large.';
@@ -66,7 +66,7 @@ export async function storeAudio(bucket: R2Bucket, file: File, peaksRaw: string,
 		return 'Bad waveform data.';
 	}
 
-	const key = `beats/${newId(16)}.mp3`;
+	const key = `${limits.folder ?? 'beats'}/${newId(16)}.mp3`;
 	await bucket.put(key, bytes, {
 		httpMetadata: { contentType: 'audio/mpeg', cacheControl: 'public, max-age=31536000, immutable' }
 	});

@@ -5,7 +5,7 @@
 	import LegalDoc from '#lib/components/LegalDoc.svelte';
 	import { money } from '#lib/store.ts';
 	import { fillLicenseV5 } from '#lib/license.ts';
-	import { buyerStatement, FULL_PREVIEW_ACK, RECORDS_CONSENT, US_CONFIRM } from '#lib/signing.ts';
+	import { buyerStatement, FULL_PREVIEW_ACK, RECORDS_CONSENT, SOUNDS_NOTE, US_CONFIRM } from '#lib/signing.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -102,11 +102,13 @@
 			{#each highlights as h (h)}<li>{h}</li>{/each}
 			<li>{data.fullPreview ? 'The full beat stays streamable on AuxRiot after you buy it.' : `The public preview (${it.previewLabel}) stays up after you buy it.`} Nobody can download it.</li>
 		</ul>
-		{#if data.sharedSounds}
+		{#if data.rightsPublic && (data.rightsPublic.sounds || data.rightsPublic.ai || data.rightsPublic.voice || data.rightsPublic.limits)}
 			<div class="shared small">
-				<strong>Shared sounds in this beat</strong>
-				<p>{data.sharedSounds === 'none' ? 'The producer says there are none.' : data.sharedSounds}</p>
-				{#if data.sharedSounds !== 'none'}<p class="muted">You're the only buyer of this beat, but other people can use these sounds in their own music.</p>{/if}
+				<strong>Good to know</strong>
+				{#if data.rightsPublic.sounds}<p>This beat includes samples or shared sounds. You'll see exactly what they are, and any credit they need, after you pay and before you download. Not happy with them? Cancel for a full refund.</p>{/if}
+				{#if data.rightsPublic.ai}<p>Parts of this beat are AI-generated. Details come with your license.</p>{/if}
+				{#if data.rightsPublic.voice}<p>It includes a recognizable voice or likeness, with permission.</p>{/if}
+				{#if data.rightsPublic.limits}<p><strong>Limits on use:</strong> {data.rightsPublic.limits}</p>{/if}
 			</div>
 		{/if}
 		<fieldset class="who">
@@ -138,7 +140,7 @@
 		<p class="mono stepn"><span>3</span> Sign &amp; pay</p>
 		<label class="agree" class:on={agreed}>
 			<input type="checkbox" name="agree" bind:checked={agreed} />
-			<span>{buyerStatement(beatAndPackage, totalText)} <span class="muted">(<a href="/store/terms" target="_blank">Store Terms</a> · <a href="/store/license" target="_blank">License</a>)</span></span>
+			<span>{buyerStatement(beatAndPackage, totalText)}{data.rightsPublic?.sounds ? ` ${SOUNDS_NOTE}` : ''} <span class="muted">(<a href="/store/terms" target="_blank">Store Terms</a> · <a href="/store/license" target="_blank">License</a>)</span></span>
 		</label>
 		<label class="agree" class:on={records}>
 			<input type="checkbox" name="records" bind:checked={records} />

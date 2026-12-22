@@ -8,7 +8,7 @@
 
 	function csv(m: (typeof data.months)[number]) {
 		const head = ['order', 'date', 'item', 'package', 'list price', 'discount', 'sale', 'tax (collected by AuxRiot)', 'AuxRiot fee', 'card processing', 'net', 'status', 'refund adjustment'];
-		const rows = m.lines.map((l) => [l.id.toUpperCase(), new Date(l.paidAt).toISOString().slice(0, 10), l.title, l.pack ? 'Sound pack' : l.stems ? 'Exclusive + Stems' : 'Exclusive', l.price / 100, l.discount / 100, l.sale / 100, l.tax / 100, l.fee / 100, l.processing / 100, l.net / 100, l.status, l.adjustment / 100]);
+		const rows = m.lines.map((l) => [l.id.toUpperCase(), new Date(l.paidAt).toISOString().slice(0, 10), l.title, l.service ? 'Service' : l.pack ? 'Sound pack' : l.stems ? 'Exclusive + Stems' : 'Exclusive', l.price / 100, l.discount / 100, l.sale / 100, l.tax / 100, l.fee / 100, l.processing / 100, l.net / 100, l.status, l.adjustment / 100]);
 		const text = [head, ...rows].map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(',')).join('\n');
 		const a = document.createElement('a');
 		a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
@@ -43,7 +43,7 @@
 		<ul class="lines">
 			{#each m.lines as l (l.id)}
 				<li>
-					<span class="lt">{day(l.paidAt)} · "{l.title}"{l.pack ? ' (pack)' : l.stems ? ' + stems' : ''}</span>
+					<span class="lt">{day(l.paidAt)} · "{l.title}"{l.service ? ' (service)' : l.pack ? ' (pack)' : l.stems ? ' + stems' : ''}</span>
 					<span class="mono small muted">{l.id.slice(0, 8).toUpperCase()} · sale {money2(l.sale)} · fee {money2(l.fee)} · card {money2(l.processing)} · net {money2(l.net)}{l.status === 'refunded' ? ` · refunded (${(l.refundReason ?? '').replaceAll('_', ' ')}) ${signed(l.adjustment)}` : ''}</span>
 				</li>
 			{/each}

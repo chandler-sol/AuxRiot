@@ -37,6 +37,26 @@ export const rightsText = (r: RightsSchedule | null) =>
 	// A line that was never asked (older listings) is left out, not reported as "none".
 	r ? (Object.keys(RIGHTS_LABELS) as (keyof RightsSchedule)[]).filter((k) => k !== 'shared' || r.shared !== undefined).map((k) => `${RIGHTS_LABELS[k]}: ${r[k] || 'none'}`).join('; ') : '';
 
+/**
+ * What a buyer sees BEFORE paying: whether there are samples or shared sounds, never which
+ * ones or who wrote it (producers keep their sources private until a sale). Limits on what
+ * the buyer can do are always shown in full. The full schedule unlocks once the order is
+ * paid, before the download, while they can still cancel for a full refund.
+ */
+export type RightsPublic = { sounds: boolean; ai: boolean; voice: boolean; limits: string | null };
+const said = (v: string | undefined) => !!v && v !== 'none';
+export const rightsPublic = (r: RightsSchedule | null): RightsPublic | null =>
+	r ? { sounds: said(r.samples) || said(r.shared), ai: said(r.ai), voice: said(r.voice), limits: said(r.restrictions) ? r.restrictions : null } : null;
+export const rightsPublicText = (r: RightsPublic | null) =>
+	r
+		? [
+				`Samples or shared sounds: ${r.sounds ? 'yes' : 'none'}`, `${RIGHTS_LABELS.ai}: ${r.ai ? 'yes' : 'none'}`, `${RIGHTS_LABELS.voice}: ${r.voice ? 'yes' : 'none'}`,
+				`${RIGHTS_LABELS.restrictions}: ${r.limits ?? 'none'}`, 'The full schedule, with sources and writers, is filled in when you pay and shown before you download'
+			].join('; ')
+		: '';
+/** Added to the buyer's signature when the beat has samples or shared sounds. */
+export const SOUNDS_NOTE = 'I understand this beat includes samples or shared sounds. They are named on my license after I pay, and I can cancel for a full refund until I download.';
+
 export const parseRights = (s: string | null): RightsSchedule | null => {
 	try {
 		return s ? (JSON.parse(s) as RightsSchedule) : null;

@@ -1,6 +1,8 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { getEnv, newId } from '#lib/server/util.ts';
+import { sendQuote, servicesPayOpen } from '#lib/server/serviceorders.ts';
+import { rightsFor } from '#lib/serviceorders.ts';
 import { getConversation, isBlocked, sendMessage } from '#lib/server/messages.ts';
 
 async function ctx(locals: App.Locals, id: string, path: string) {
@@ -38,7 +40,11 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	]);
 	// Opening the thread marks it read.
 	await db.prepare(`UPDATE conversations SET ${c.buyer_id === me.id ? 'buyer_read_at' : 'seller_read_at'} = ? WHERE id = ?`).bind(Date.now(), c.id).run();
+	const orders = c.service_id ? (await db.prepare('SELECT id, title, status, price_cents FROM service_orders WHERE conversation_id = ? ORDER BY created_at DESC LIMIT 10').bind(c.id).all<{ id: string; title: string; status: string; price_cents: number }>()).results : [];
 	return {
+		orders,
+		payOpen: !!c.service_id && (await servicesPayOpen(db)),
+		quoteRights: service ? rightsFor(service.category) : '',
 		id: c.id,
 		role: c.buyer_id === me.id ? 'buyer' : 'seller',
 		other: other ? { username: other.username, avatarKey: other.avatar_key, color: other.color, respect: other.respect, verified: other.verified_label } : null,
@@ -59,6 +65,19 @@ export const actions: Actions = {
 		const res = await sendMessage(db, c, me, body);
 		if (typeof res === 'string') return fail(400, { error: res, body });
 		return { sent: true, offPlatform: res.offPlatform };
+	},
+
+	quote: async ({ request, locals, params, url }) => {
+		const { c, me } = await ctx(locals, params.id, url.pathname);
+		const f = await request.formData();
+		const t = (k: string, n: number) => String(f.get(k) ?? '').trim().slice(0, n);
+		const price = t('price', 12).replace(/[$,]/g, '');
+		const r = await sendQuote(getEnv(), c, me, {
+			title: t('title', 100), scope: t('scope', 3000), needs: t('needs', 1500), files: t('files', 1500), revisions: Number(t('revisions', 3) || NaN), days: Number(t('days', 3) || NaN),
+			priceCents: /^\d+(\.\d{1,2})?$/.test(price) ? Math.round(Number(price) * 100) : NaN, legalName: t('signature', 100), agreed: f.get('agree') === 'on', request
+		});
+		if ('error' in r) return fail(400, { quoteError: r.error });
+		redirect(303, `/services/orders/${r.id}`);
 	},
 
 	block: async ({ request, locals, params, url }) => {

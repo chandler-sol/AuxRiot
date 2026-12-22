@@ -25,7 +25,7 @@ On the signed order, the Files and preview row identifies the exact preview and 
 
 Producer signs the offer. Buyer accepts before paying. Confirmed payment reserves both packages for Buyer. Exclusive rights start only on the first intentional, successful private delivery of any purchased audio file or stems ZIP after payment.
 
-Until then Buyer has no commercial rights and may cancel for a full refund. Store Terms § 6 sets the delivery rules and the 14-calendar-day deadline for automatic cancellation and refund.
+Until then Buyer has no commercial rights and may cancel for a full refund. The checkout copy summarizes the rights schedule. The complete schedule Producer signed is filled in at payment and shown before delivery. Store Terms § 6 sets the delivery rules and the 14-calendar-day deadline for automatic cancellation and refund.
 
 ## Use of the beat
 

@@ -34,10 +34,10 @@
 	const RK: RK[] = ['samples', 'shared', 'ai', 'voice', 'restrictions'];
 	const HINT: Record<RK, string> = {
 		samples: "What's sampled, from where, and your clearance (license, reference). Both the recording and the composition.",
-		shared: 'Loops, kits or library sounds other people can use too: the pack or library, any credit it requires, and any limits. Buyers see this before they buy.',
+		shared: 'Loops, kits or library sounds other people can use too: the pack or library, any credit it requires, and any limits. Only your buyer sees this.',
 		ai: 'Which elements, the tool, and any terms limiting transfer or commercial use.',
 		voice: 'Whose voice or likeness, and the written permission you have.',
-		restrictions: 'Any tool, library or license terms that limit transfer, sync, stems or commercial use.'
+		restrictions: 'Shown publicly, so describe the limit without naming the sample. Any tool, library or license terms that limit transfer, sync, stems or commercial use.'
 	};
 	let has = $state<Record<RK, 'none' | 'yes' | ''>>({ samples: '', shared: '', ai: '', voice: '', restrictions: '' });
 	let entity = $state(false);
@@ -181,7 +181,7 @@
 		<section class="card stack sign">
 			<h2>Rights schedule</h2>
 			{#if l.fromDefaults}<p class="small prefill">Filled in from your last signed listing. Check each answer for this beat before you sign.</p>{/if}
-			<p class="small muted">Goes on the buyer's license. Answer every line; "none" is an answer. AuxRiot doesn't clear samples for you.</p>
+			<p class="small muted"><strong>Your sources stay private until someone buys.</strong> Before that, people only see whether the beat has samples or shared sounds, not what they are. The buyer gets the details on their license. Answer every line; "none" is an answer. AuxRiot doesn't clear samples for you.</p>
 			<div>
 				<label for="writers">{data.checklist.rightsLabels.writers}</label>
 				<textarea id="writers" name="writers" rows="2" maxlength="600" placeholder="e.g. Sole writer and producer, 100%. No publisher.">{l.rights?.writers ?? ''}</textarea>

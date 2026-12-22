@@ -6,7 +6,7 @@ import { checkoutLive } from '#lib/server/stripe.ts';
 import { cancelPending } from '#lib/server/checkout.ts';
 import { answerQuestion, askQuestion, listQuestions } from '#lib/server/questions.ts';
 import { money } from '#lib/store.ts';
-import { parseRights } from '#lib/signing.ts';
+import { parseRights, rightsPublic } from '#lib/signing.ts';
 
 /** One beat for sale: player, details, buy, Q&A, and the battle it came from. */
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -38,8 +38,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 
 	return {
 		item,
-		// Shown before anyone buys (Store Terms §2). null = an older listing that was never asked.
-		sharedSounds: row.producer_signed_at ? (rights?.shared ?? null) : null,
+		// A yes/no summary only: what was used stays private until someone buys (Store Terms §2).
+		rightsPublic: row.producer_signed_at ? rightsPublic(rights) : null,
 		checkoutLive: live,
 		questions: await listQuestions(db, [row.id], viewer),
 		battle: battle && {

@@ -7,7 +7,7 @@ import { startCheckout } from '#lib/server/checkout.ts';
 import { STORE_DOCS_VERSION } from '#lib/server/store.ts';
 import { merchantInfo } from '#lib/server/merchant.ts';
 import { partyLine } from '#lib/server/acceptances.ts';
-import { parseRights, rightsText } from '#lib/signing.ts';
+import { parseRights, rightsPublic, rightsPublicText } from '#lib/signing.ts';
 import { fileLine, previewLine } from '#lib/license.ts';
 import doc from '#lib/legal/store-license.md?raw';
 
@@ -43,7 +43,8 @@ export const load: PageServerLoad = async ({ params, locals, url, request }) => 
 		legalName: legal?.legal_name ?? '',
 		merchant,
 		fullPreview: !l.entry_id && l.preview_mode === 'full',
-		sharedSounds: parseRights(l.rights_schedule)?.shared ?? null,
+		// Only the summary leaves the server before payment.
+		rightsPublic: rightsPublic(parseRights(l.rights_schedule)),
 		outsideUS: !!country && country !== 'US' && country !== 'XX',
 		license: {
 			doc,
@@ -55,7 +56,7 @@ export const load: PageServerLoad = async ({ params, locals, url, request }) => 
 			producerAcceptanceId: l.producer_acceptance_id,
 			credit: l.producer_credit ?? item.seller.username,
 			listingVersion: l.listing_version,
-			rights: rightsText(parseRights(l.rights_schedule)),
+			rights: rightsPublicText(rightsPublic(parseRights(l.rights_schedule))),
 			file: fileLine(l.file_name, l.file_format, !!l.tagged, l.file_size),
 			stemsFile: l.stems_name,
 			previewId: previewLine({ entryId: l.entry_id, previewKey: l.preview_key, mode: l.preview_mode, durationMs: l.preview_ms })
