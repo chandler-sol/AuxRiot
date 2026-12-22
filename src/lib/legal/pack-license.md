@@ -2,7 +2,7 @@
 
 *For loops, drum kits and other sound packs • Non-exclusive*
 
-Version 6 · Draft
+Version 6 · Effective December 22, 2026
 
 | | |
 | --- | --- |

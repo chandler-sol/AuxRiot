@@ -130,7 +130,7 @@
 			<div><label for="kind">Type</label><select id="kind" name="kind" value={p.kind}>{#each PACK_KINDS as k (k.key)}<option value={k.key}>{k.label}</option>{/each}</select></div>
 			<div><label for="genre">Genre</label><select id="genre" name="genre" value={p.genre ?? ''}><option value="">Any / mixed</option>{#each data.genres as g (g)}<option value={g}>{g}</option>{/each}</select></div>
 		</div>
-		<div><label for="contents">What's inside (one per line)</label><textarea id="contents" name="contents" rows="5" maxlength="3000" placeholder={'20 kicks\n15 snares\n10 melody loops (WAV, BPM and key in the name)'}>{p.contents}</textarea></div>
+		<div><label for="contents">What's inside (one per line)</label><textarea id="contents" name="contents" rows="5" maxlength="3000" placeholder={'20 kicks\n15 snares\n10 melody loops (WAV, BPM and key in the name)\n5 synth presets (say which plugin and version they need)'}>{p.contents}</textarea></div>
 		<div><label for="description">Description (optional)</label><textarea id="description" name="description" rows="3" maxlength="1500">{p.description}</textarea></div>
 		<div>
 			<label for="price">Price (USD)</label><input id="price" name="price" type="text" inputmode="decimal" placeholder="25" bind:value={price} />

@@ -23,11 +23,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      # Pack and service documents may stay drafts while those features are switched off (hidden from the public).
+      # Service terms may stay a draft while paid services are switched off.
       - name: No draft legal text on the live site
         if: github.ref_name == 'main'
         run: |
-          if grep -lE '^Version .*Draft' src/lib/legal/{store-terms,store-license,seller-checklist}.md; then
+          if grep -lE '^Version .*Draft' src/lib/legal/{store-terms,store-license,seller-checklist,pack-license,pack-checklist}.md; then
             echo "::error::These legal documents are still drafts. Approve them and replace \"Draft\" with a date before going live."
             exit 1
           fi
@@ -92,11 +92,11 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Pack and service documents may stay drafts while those features are switched off (hidden from the public).
+      # Service terms may stay a draft while paid services are switched off.
       - name: No draft legal text on the live site
         if: github.ref_name == 'main'
         run: |
-          if grep -lE '^Version .*Draft' src/lib/legal/{store-terms,store-license,seller-checklist}.md; then
+          if grep -lE '^Version .*Draft' src/lib/legal/{store-terms,store-license,seller-checklist,pack-license,pack-checklist}.md; then
             echo "::error::These legal documents are still drafts. Approve them and replace \"Draft\" with a date before going live."
             exit 1
           fi

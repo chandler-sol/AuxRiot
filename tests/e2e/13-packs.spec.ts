@@ -38,9 +38,13 @@ test('packs: build, list, sell to many, refund rules, free-pack unlock', async (
 	setting('packs_open', '0');
 	expect((await page.goto('/packs'))!.status()).toBe(404);
 	expect((await page.goto('/sell/pack'))!.status()).toBe(404);
+	await page.goto('/store/faq');
+	await expect(page.locator('main')).not.toContainText('What is a sound pack?');
 	expect((await page.goto('/store/pack-license'))!.status()).toBe(404);
 	setting('packs_open', '1');
 	expect((await page.goto('/store/pack-license'))!.status()).toBe(200);
+	await page.goto('/store/faq');
+	await expect(page.locator('main')).toContainText('What is a sound pack?');
 
 	await page.goto('/sell/pack');
 	await page.locator('#title').fill(title);

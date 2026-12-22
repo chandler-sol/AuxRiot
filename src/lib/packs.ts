@@ -2,7 +2,7 @@
 import { safe } from './license.ts';
 
 export const PACK_KINDS = [
-	{ key: 'loops', label: 'Loop pack' },
+	{ key: 'loops', label: 'Loops & presets' },
 	{ key: 'drums', label: 'Drum kit' },
 	{ key: 'mixed', label: 'Loops + drums' }
 ] as const;
