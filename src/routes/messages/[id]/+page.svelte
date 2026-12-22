@@ -8,6 +8,7 @@
 	import { ago } from '#lib/format.ts';
 	import { money } from '#lib/store.ts';
 	import { categoryOf } from '#lib/services.ts';
+	import { STATUS_LABEL } from '#lib/serviceorders.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -55,8 +56,30 @@
 		<span class="mono small">{data.role === 'buyer' ? 'Quote request' : 'Quote request for your service'} · {categoryOf(data.service.category)?.label ?? ''}</span>
 		<span class="display">"{data.service.title}"</span>
 		<span class="mono small">From {money(data.service.price_from_cents)} · {data.service.turnaround_days}-day turnaround · {data.service.revisions} revision{data.service.revisions === 1 ? '' : 's'}</span>
-		<span class="mono small muted">Paying for services on AuxRiot opens soon — agree on scope here, but don't pay off-site.</span>
+		{#if !data.payOpen}<span class="mono small muted">Paying for services on AuxRiot opens soon — agree on scope here, but don't pay off-site.</span>{/if}
 	</div>
+	{#each data.orders as o (o.id)}
+		<a class="ctx order" href="/services/orders/{o.id}"><span class="mono small">{STATUS_LABEL[o.status]} · {money(o.price_cents)}</span><span class="display">{o.title}</span></a>
+	{/each}
+	{#if data.payOpen && data.role === 'seller'}
+		<details class="quote" open={!!form?.quoteError}>
+			<summary class="btn primary">Send a quote</summary>
+			<form method="POST" action="?/quote" use:enhance={() => async ({ update }) => update({ reset: false })}>
+				<label>Project name<input name="title" type="text" maxlength="100" required /></label>
+				<label>What you'll do<textarea name="scope" rows="4" maxlength="3000" required></textarea></label>
+				<label>What you need from the buyer<textarea name="needs" rows="2" maxlength="1500"></textarea></label>
+				<label>Files they get<textarea name="files" rows="2" maxlength="1500" placeholder="24-bit WAV and MP3" required></textarea></label>
+				<label>Days to deliver<input name="days" type="number" min="1" max="60" value={data.service.turnaround_days} required /></label>
+				<label>Revisions included<input name="revisions" type="number" min="0" max="10" value={data.service.revisions} required /></label>
+				<label>Total price (USD)<input name="price" type="text" inputmode="decimal" required /></label>
+				<p class="small muted">They pay half now, which AuxRiot holds, and half when you deliver. {data.quoteRights}</p>
+				<label class="tick"><input type="checkbox" name="agree" /> <span>I offer this work at this price under the <a href="/services/terms" target="_blank">Service Terms</a>, with the rights above. I can do this work and grant those rights. The buyer gets a full refund if I miss the deadline.</span></label>
+				<label>Your full legal name (your signature)<input name="signature" type="text" maxlength="100" autocomplete="name" required /></label>
+				{#if form?.quoteError}<p class="error small">{form.quoteError}</p>{/if}
+				<button class="primary">Sign and send quote</button>
+			</form>
+		</details>
+	{/if}
 {/if}
 
 <p class="safety small">
@@ -133,6 +156,13 @@
 	.ctx { display: flex; flex-direction: column; gap: 2px; background: var(--ink-2); border-left: 4px solid var(--pink); border-radius: var(--radius); padding: 10px 12px; color: var(--paper); text-decoration: none; margin-bottom: 10px; }
 	.ctx .mono { color: var(--dim); font-weight: 400; }
 	.ctx .display { font-size: 1.3rem; }
+	.quote { margin-bottom: 14px; }
+	.quote summary { display: inline-flex; cursor: pointer; }
+	.quote form { display: grid; gap: 12px; margin-top: 12px; }
+	.quote label { display: grid; gap: 6px; min-width: 0; }
+	.quote .tick { grid-template-columns: auto 1fr; align-items: start; }
+	.quote .tick span { font-family: var(--body, inherit); text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.95rem; line-height: 1.45; }
+	.quote input:not([type=checkbox]), .quote textarea { width: 100%; box-sizing: border-box; }
 	.safety { background: var(--ink-2); border: 1.5px dashed var(--line-2); border-radius: var(--radius); padding: 10px 12px; color: var(--dim); margin: 0 0 14px; }
 	.safety strong { color: var(--paper); }
 	.msgs { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }

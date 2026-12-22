@@ -30,22 +30,23 @@
 
 	const STATUS: Record<string, string> = { draft: 'Draft — not on sale yet', listed: 'On sale', unlisted: 'Off the store', sold: 'Sold', removed: 'Removed' };
 	// Rights schedule: each line answered, "none" included.
-	type RK = 'samples' | 'ai' | 'voice' | 'restrictions';
-	const RK: RK[] = ['samples', 'ai', 'voice', 'restrictions'];
+	type RK = 'samples' | 'shared' | 'ai' | 'voice' | 'restrictions';
+	const RK: RK[] = ['samples', 'shared', 'ai', 'voice', 'restrictions'];
 	const HINT: Record<RK, string> = {
 		samples: "What's sampled, from where, and your clearance (license, reference). Both the recording and the composition.",
+		shared: 'Loops, kits or library sounds other people can use too: the pack or library, any credit it requires, and any limits. Only your buyer sees this.',
 		ai: 'Which elements, the tool, and any terms limiting transfer or commercial use.',
 		voice: 'Whose voice or likeness, and the written permission you have.',
-		restrictions: 'Any tool, library or license terms that limit transfer, sync, stems or commercial use.'
+		restrictions: 'Shown publicly, so describe the limit without naming the sample. Any tool, library or license terms that limit transfer, sync, stems or commercial use.'
 	};
-	let has = $state<Record<RK, 'none' | 'yes' | ''>>({ samples: '', ai: '', voice: '', restrictions: '' });
+	let has = $state<Record<RK, 'none' | 'yes' | ''>>({ samples: '', shared: '', ai: '', voice: '', restrictions: '' });
 	let entity = $state(false);
 	let seededR = false;
 	$effect.pre(() => {
 		if (seededR) return;
 		seededR = true;
 		const r = l.rights;
-		for (const k of RK) has[k] = r ? (r[k] && r[k] !== 'none' ? 'yes' : 'none') : '';
+		for (const k of RK) has[k] = r && r[k] !== undefined ? (r[k] && r[k] !== 'none' ? 'yes' : 'none') : '';
 		entity = !!l.entity;
 	});
 	const answered = $derived(RK.every((k) => has[k]));
@@ -68,7 +69,7 @@
 <div class="explain">
 	{#if !data.seller.payoutsOn}<p class="payoutnote"><strong>Set up payouts</strong> so buyers can check out — Stripe pays you weekly on Mondays. <a href="/settings/payouts">Set up payouts →</a></p>{/if}
 	<p><strong>Exclusive only.</strong> One buyer gets the beat, then it's off the market for good.{data.battle.standalone ? ' Its preview stays up with a SOLD stamp.' : ' The battle stays up with a SOLD stamp.'}</p>
-	<p class="small muted"><a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a> · version 5 · <a href="/store/faq">Store FAQ</a></p>
+	<p class="small muted"><a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a> · version 6 · <a href="/store/faq">Store FAQ</a></p>
 	<p class="small muted">
 		{#if data.battle.buyOpen}
 			Buyers can check out as soon as it's listed.
@@ -180,7 +181,7 @@
 		<section class="card stack sign">
 			<h2>Rights schedule</h2>
 			{#if l.fromDefaults}<p class="small prefill">Filled in from your last signed listing. Check each answer for this beat before you sign.</p>{/if}
-			<p class="small muted">Goes on the buyer's license. Answer every line; "none" is an answer. AuxRiot doesn't clear samples for you.</p>
+			<p class="small muted"><strong>Your sources stay private until someone buys.</strong> Before that, people only see whether the beat has samples or shared sounds, not what they are. The buyer gets the details on their license. Answer every line; "none" is an answer. AuxRiot doesn't clear samples for you.</p>
 			<div>
 				<label for="writers">{data.checklist.rightsLabels.writers}</label>
 				<textarea id="writers" name="writers" rows="2" maxlength="600" placeholder="e.g. Sole writer and producer, 100%. No publisher.">{l.rights?.writers ?? ''}</textarea>
@@ -232,7 +233,7 @@
 				<p class="signed mono small">✓ Version {l.signed.version} signed by {l.signed.name} · {new Date(l.signed.at).toLocaleDateString()}</p>
 				<p class="small muted">Changing the price, files, credit, signer or rights schedule needs a new signature.</p>
 			{:else}
-				{#if l.staleSignature}<p class="warn small">The store terms were updated (version 5). Review and sign this listing again so buyers can check out.</p>{/if}
+				{#if l.staleSignature}<p class="warn small">The store terms were updated (version 6). Review and sign this listing again so buyers can check out.</p>{/if}
 				<div class="summary">
 					<p class="mono small muted">What you're offering · listing version {l.version + 1} · license {data.checklist.licenseVersion}</p>
 					<dl>

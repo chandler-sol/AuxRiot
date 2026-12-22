@@ -6,7 +6,8 @@
 	import StoreFileUpload from '#lib/components/StoreFileUpload.svelte';
 	import type { PreparedAudio } from '#lib/audio-prep.ts';
 	import { money2, splitSale } from '#lib/store.ts';
-	import { DEMO_SECONDS, PACK_KINDS, PACK_SELLER_ITEMS, SOUND_SECONDS } from '#lib/packs.ts';
+	import { DEMO_SECONDS, PACK_KINDS, SOUND_SECONDS } from '#lib/packs.ts';
+	import { PACK_SELLER_ITEMS } from '#lib/checklist.ts';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 	const p = $derived(data.pack);

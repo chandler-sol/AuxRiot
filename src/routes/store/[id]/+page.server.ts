@@ -6,6 +6,7 @@ import { checkoutLive } from '#lib/server/stripe.ts';
 import { cancelPending } from '#lib/server/checkout.ts';
 import { answerQuestion, askQuestion, listQuestions } from '#lib/server/questions.ts';
 import { money } from '#lib/store.ts';
+import { parseRights, rightsPublic } from '#lib/signing.ts';
 
 /** One beat for sale: player, details, buy, Q&A, and the battle it came from. */
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -29,12 +30,16 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const mineSlot = battle?.creator_id === row.seller_id ? 0 : 1;
 	const totals = battle?.result_json ? (JSON.parse(battle.result_json) as { slots: { total: number }[] }).slots.map((x) => x.total) : null;
 	const more = await db
-		.prepare(`${ITEM_SELECT} WHERE l.seller_id = ? AND l.id != ? AND l.status = 'listed' AND b.status != 'removed' ORDER BY l.updated_at DESC LIMIT 4`)
+		.prepare(`${ITEM_SELECT} WHERE l.seller_id = ? AND l.id != ? AND l.status = 'listed' AND (b.id IS NULL OR b.status != 'removed') ORDER BY l.updated_at DESC LIMIT 4`)
 		.bind(row.seller_id, row.id)
 		.all<ItemRow>();
 
+	const rights = parseRights((await db.prepare('SELECT rights_schedule FROM listings WHERE id = ?').bind(row.id).first<{ rights_schedule: string | null }>())?.rights_schedule ?? null);
+
 	return {
 		item,
+		// A yes/no summary only: what was used stays private until someone buys (Store Terms §2).
+		rightsPublic: row.producer_signed_at ? rightsPublic(rights) : null,
 		checkoutLive: live,
 		questions: await listQuestions(db, [row.id], viewer),
 		battle: battle && {

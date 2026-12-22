@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Plain-language answers to the Store Terms and Exclusive Beat License (version 5).
+	// Plain-language answers to the Store Terms and Exclusive Beat License (version 6).
 	// If one of these ever disagrees with the documents, the documents win (said on the page).
 	const sections: { h: string; qs: { q: string; a: string }[] }[] = [
 		{
@@ -7,8 +7,10 @@
 			qs: [
 				{ q: 'What am I actually buying?', a: 'An <strong>exclusive license</strong> to one beat: you are the only buyer, ever. It is a contract between you and the producer, signed by both of you. AuxRiot arranges the sale, delivers the files and handles refunds. Read the full <a href="/store/license">Exclusive Beat License</a>.' },
 				{ q: "What's the difference between Exclusive and Exclusive + Stems?", a: 'Both give the same exclusivity. Exclusive + Stems also includes the separated tracks (a ZIP) so you can remix and mix the beat yourself. Stems are included only when the listing says so.' },
-				{ q: 'When can I buy?', a: 'Once the battle has finished voting, so nobody can sway a vote with a purchase. Checkout is open to buyers in the United States for now.' },
+				{ q: 'When can I buy?', a: 'A Fresh beat (one that never battled): right away. A battle beat: once voting has finished, so nobody can sway a vote with a purchase. Checkout is open to buyers in the United States for now.' },
 				{ q: 'What can I do with the beat?', a: 'Pretty much everything: write and release songs on it, stream, sell downloads and physical copies, perform it, and use it in videos, films, ads and games. No caps on streams, sales or revenue. You can also release the instrumental as delivered. What you can\'t do is resell the raw beat or stems for someone else to make music with.' },
+				{ q: 'Can people still hear the beat after I buy it?', a: 'Yes, the public preview stays up with a SOLD stamp. Battle beats keep the battle version (up to 2 minutes). For Fresh beats the producer picks 30 seconds, 1 minute, 2 minutes or the full beat, and if it is the full beat, checkout asks you to confirm you know. Nobody can download the preview.' },
+				{ q: 'What are shared sounds?', a: 'Loops, drum kits or library sounds that other people can use too. The beat page says if a beat has any samples or shared sounds. What they are stays private until you buy, then you see it before you download, while you can still cancel for a full refund. You are the only buyer of the beat, but nobody can own those sounds exclusively.' },
 				{ q: 'Do I have to credit the producer?', a: 'Yes. Credit them as “Prod. by [their credit name]” wherever the release metadata or credits support it. An accidental omission can be fixed in the next update.' },
 				{ q: 'Who gets the songwriting money?', a: 'Composition income on your releases (performance, mechanical and the composition side of sync fees) is split 50/50 between the producer side and your side. You keep the master-side income. The producer gets no extra master royalty or points. The license includes a split sheet for new songs.' },
 				{ q: 'Do I pay sales tax?', a: 'Where tax applies, it is added on the payment screen before you pay.' },
@@ -38,10 +40,10 @@
 		{
 			h: 'Selling your beats',
 			qs: [
-				{ q: 'Which beats can I sell?', a: 'Your own beats from your AuxRiot battles. Open the battle and hit <strong>Sell this beat</strong>. Each round of a best-of-3 or best-of-5 sells on its own.' },
+				{ q: 'Which beats can I sell?', a: 'Your own beats, whether they battled or not. For a battle beat, open the battle and hit <strong>Sell this beat</strong>; each round of a best-of-3 or best-of-5 sells on its own. For a beat that never battled, <a href="/sell/new">upload it to the store</a>.' },
 				{ q: 'What does it cost?', a: 'AuxRiot takes 20% of the price. Card processing (about 2.9% + 30¢) comes out of your share. Example: a $100 sale earns AuxRiot $20, processing costs $3.20, and you get $76.80. The sell page shows your exact net before you list.' },
 				{ q: 'How and when do I get paid?', a: 'Through Stripe, weekly on Mondays, from your available balance. Set it up under <a href="/settings/payouts">Payouts</a>. Stripe handles identity, bank and tax details.' },
-				{ q: 'Why do I sign every listing?', a: 'Your signed listing is the offer the buyer accepts. You sign once to enable selling, then each beat: answer the rights schedule (writers, samples, AI elements, voice or likeness, restrictions; "none" counts as an answer), tick the commitments and type your legal name. We remember your last answers so the next listing is quicker, but you still review and sign each one.' },
+				{ q: 'Why do I sign every listing?', a: 'Your signed listing is the offer the buyer accepts. You sign once to enable selling, then each beat: answer the rights schedule (writers, samples, shared sounds, AI elements, voice or likeness, restrictions; "none" counts as an answer), tick the commitments and type your legal name. Your samples and sources stay private until someone buys. We remember your last answers so the next listing is quicker, but you still review and sign each one.' },
 				{ q: 'Can I change a listing after it is up?', a: 'Details like BPM, key and mood, yes. Changing the price, files, credit, signer or rights schedule changes the offer, so you sign again. To swap files, take it off the store first.' },
 				{ q: 'Can I sell the same beat somewhere else too?', a: 'No. It is exclusive: remove other buy-now or lease offers before listing here, and once a buyer downloads it, never sell or lease that beat (or a new name, tag or mix of it) to anyone else, even after a refund.' },
 				{ q: 'What if the buyer cancels or doesn\'t download?', a: 'If nothing was delivered, the beat comes off the store and you can sign the listing again to relist it. Once anything was delivered, it can\'t be sold again.' },

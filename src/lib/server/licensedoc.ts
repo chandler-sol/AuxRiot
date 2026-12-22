@@ -1,9 +1,10 @@
-import docV5 from '#lib/legal/store-license.md?raw';
+import docNow from '#lib/legal/store-license.md?raw';
+import docV5 from '#lib/legal/archive/store-license-2026-11-27-v5.md?raw';
 import docV1 from '#lib/legal/archive/store-license-2026-11-13.md?raw';
 import { deliveredFiles, fileLine, fillLicense, fillLicenseV5, type LicenseV5Fields } from '#lib/license.ts';
 import { parseRights, rightsText } from '#lib/signing.ts';
 import { partyLine } from './acceptances.ts';
-import { LICENSE_V1, STORE_DOCS_VERSION } from './store.ts';
+import { LICENSE_V1, LICENSE_V5, STORE_DOCS_VERSION } from './store.ts';
 
 export { merchantInfo } from './merchant.ts';
 
@@ -44,10 +45,10 @@ export async function orderLicense(db: D1Database, orderId: string) {
 			})
 		};
 	}
-	// v5: the manifest and signer details were frozen on the order at checkout.
+	// v5 on: the manifest and signer details were frozen on the order at checkout.
 	const manifest = (() => {
 		try {
-			return o.file_manifest ? (JSON.parse(o.file_manifest) as { file?: string; stems?: string | null; rights?: string; producer?: { name: string; capacity: string | null; entity: string | null; at: number }; credit?: string }) : {};
+			return o.file_manifest ? (JSON.parse(o.file_manifest) as { file?: string; stems?: string | null; rights?: string; producer?: { name: string; capacity: string | null; entity: string | null; at: number }; credit?: string; preview?: string }) : {};
 		} catch {
 			return {};
 		}
@@ -66,7 +67,7 @@ export async function orderLicense(db: D1Database, orderId: string) {
 		stems: !!o.includes_stems,
 		files: manifest.file ?? fileLine(o.file_name, o.file_format, !!o.tagged, o.file_size),
 		stemsFile: manifest.stems ?? o.stems_name,
-		previewId: o.entry_id ? `entry ${o.entry_id}` : `preview ${o.preview_key}`,
+		previewId: manifest.preview ?? (o.entry_id ? `entry ${o.entry_id}` : `preview ${o.preview_key}`),
 		rights: manifest.rights ?? rightsText(parseRights(o.rights_schedule)),
 		paidAt: o.paid_at,
 		licenseVersion: o.license_version,
@@ -76,5 +77,5 @@ export async function orderLicense(db: D1Database, orderId: string) {
 		producerSignature: producer.at ? { name: producer.name, capacity: producer.capacity, at: producer.at, id: o.producer_acceptance_id } : null,
 		buyerSignature: o.buyer_legal_name ? { name: o.buyer_legal_name, capacity: o.buyer_capacity, at: o.buyer_signed_at, id: o.buyer_acceptance_id } : null
 	};
-	return { row: o, version: o.license_version, source: fillLicenseV5(docV5, fields) };
+	return { row: o, version: o.license_version, source: fillLicenseV5(o.license_version === LICENSE_V5 ? docV5 : docNow, fields) };
 }

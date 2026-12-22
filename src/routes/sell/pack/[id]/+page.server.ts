@@ -7,7 +7,8 @@ import { clean, recordAcceptance } from '#lib/server/acceptances.ts';
 import { storeSettings } from '#lib/server/store.ts';
 import { canUsePacks, freePackAccess, missingForPack, packSounds, priceProblem, type PackRow } from '#lib/server/packs.ts';
 import { GENRES } from '#lib/store.ts';
-import { DEMO_SECONDS, MAX_SOUNDS, PACK_KINDS, PACK_LICENSE_VERSION, PACK_SELLER_ITEMS, SOUND_SECONDS } from '#lib/packs.ts';
+import { DEMO_SECONDS, MAX_SOUNDS, PACK_KINDS, PACK_LICENSE_VERSION, SOUND_SECONDS } from '#lib/packs.ts';
+import { PACK_SELLER_ITEMS } from '#lib/checklist.ts';
 
 async function mine(locals: App.Locals, id: string, path: string) {
 	if (!locals.user) redirect(303, `/login?next=${encodeURIComponent(path)}`);

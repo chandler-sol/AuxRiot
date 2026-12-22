@@ -159,6 +159,11 @@ export const actions: Actions = {
 		// Rights schedule: every line answered, "none" included (License §5).
 		const rights = {} as RightsSchedule;
 		for (const k of RIGHT_KEYS) {
+			if (k !== 'writers' && !['yes', 'none'].includes(String(f.get(`${k}_has`)))) {
+				// Signing needs every answer; a draft can be saved half done.
+				if (f.get('go') === 'sign' || listing.status === 'listed') return fail(400, { error: `Answer the ${RIGHTS_LABELS[k].toLowerCase()} line (none or yes).` });
+				continue;
+			}
 			const has = k === 'writers' ? true : f.get(`${k}_has`) === 'yes';
 			const v = clean(f.get(k), 600);
 			if (has && !v) return fail(400, { error: `Describe the ${RIGHTS_LABELS[k].toLowerCase()} (or choose none).` });
@@ -198,7 +203,8 @@ export const actions: Actions = {
 				files: { file: listing.file_key ? { name: listing.file_name, size: listing.file_size, format: listing.file_format, tagged: !!tagged } : null, stems: listing.stems_key ? { name: listing.stems_name, size: listing.stems_size } : null },
 				packages: { exclusive: price, exclusive_stems: stems },
 				fee_pct: feePct, estimated_net: { exclusive: price ? splitSale(price, feePct).netCents : null, exclusive_stems: stems ? splitSale(stems, feePct).netCents : null },
-				credit, rights_schedule: rights, preview: listing.entry_id ? `entry:${listing.entry_id}` : `preview:${listing.preview_key}`
+				credit, rights_schedule: rights, preview: listing.entry_id ? `entry:${listing.entry_id}` : `preview:${listing.preview_key}`,
+				preview_length: listing.entry_id ? 'battle excerpt' : listing.preview_mode, preview_ms: listing.preview_duration_ms
 			};
 			const remember: ListingDefaults = { credit, entity, capacity, rights };
 			await db.prepare('UPDATE users SET listing_defaults = ? WHERE id = ?').bind(JSON.stringify(remember), user.id).run();
@@ -214,7 +220,7 @@ export const actions: Actions = {
 				   producer_signature = ?, producer_signed_at = ?, license_version = ?, attested_at = ?, updated_at = ? WHERE id = ?`
 			)
 			.bind(
-				price, stems, bpm, KEYS.includes(key) ? key : null, GENRES.includes(genre) ? genre : null, moods.join(','), tagged, rights.samples,
+				price, stems, bpm, KEYS.includes(key) ? key : null, GENRES.includes(genre) ? genre : null, moods.join(','), tagged, rights.samples ?? null,
 				credit, entity || null, capacity, JSON.stringify(rights), version, acceptanceId, title,
 				wantsSign ? signName : stillSigned ? listing.producer_signature : null,
 				wantsSign ? now : stillSigned ? listing.producer_signed_at : null,

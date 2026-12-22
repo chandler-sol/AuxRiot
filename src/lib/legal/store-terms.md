@@ -1,95 +1,135 @@
 # AuxRiot Store Terms
 
-*For buyers and sellers • Exclusive beat sales*
+*For buyers and sellers • Exclusive beats and non-exclusive sound packs*
 
-Version 5 · Last updated November 27, 2026
+Version 6 · Effective December 22, 2026
 
 ### 1 Using the store
 
-AuxRiot is operated by Chandler Solomon in Waxhaw, North Carolina, USA. Store support and refunds are available at hello@auxriot.com. Copyright notices can be sent to dmca@auxriot.com. To buy or sell, sign in, confirm you are at least 18 and have legal capacity where you live, and accept these terms. If signing for an entity, identify it and confirm your signing authority.
+Chandler Solomon operates AuxRiot in Waxhaw, North Carolina, USA. For support and refunds, email hello@auxriot.com. Send copyright notices to dmca@auxriot.com.
 
-These terms cover beat licenses only. Mixing, mastering or other commissioned work would require separate terms before purchase. These terms supplement the Terms of Service and control store operations if the two differ. The version of the Exclusive Beat License signed for an order controls the producer-buyer rights. Material changes apply prospectively. A new version does not rewrite an existing signed order. Purchases are available only in checkout locations we support. The worldwide territory in the license describes use of the music.
+Sign in and accept these terms. You must be at least 18 and able to contract where you live. Name any organization you represent and confirm your authority.
+
+Paid checkout is for buyers in the United States. Sellers need a U.S. payout account. Licenses allow worldwide use. Custom work is not sold through AuxRiot checkout yet and will need separate terms.
+
+These terms control store operations over conflicting Site Terms. Your order’s license controls music rights. Signed orders keep their original terms and license versions.
+
+Sections 2, 3 and 6 apply only to beats. Section 11 applies only to packs. All other rules, including Electronic records, apply to both unless stated otherwise.
 
 ### 2 One beat and one buyer
 
-Purchasing opens after battle voting ends. A seller can offer Exclusive or Exclusive + Stems. Both options grant the same exclusivity. The listing identifies full-length WAV or MP3, tagged or untagged status, package contents, price, permitted uses, relevant third-party interests and any material limitations. A stems ZIP is included only when listed. Battle previews are separate from the private purchase files.
+Battle beats can sell after voting ends. A beat listed without a battle (“Fresh”) can sell immediately. Exclusive and Exclusive + Stems give the same rights. Stems are separate audio tracks. You get a stems ZIP only if listed.
 
-Confirmed payment reserves both tiers for one buyer. We accept a single reservation for a beat and promptly void or refund a duplicate charge without granting a second license. The listing shows the order is reserved until delivery or cancellation. First successful private delivery closes both options permanently and the finished battle may show SOLD with its playable two-minute preview. Lawful removal can interrupt or end access. An expired or canceled undelivered order may return to market only under § 6.
+Sellers must list the full-length WAV or MP3, tag status, files, price, preview, uses, other rights holders and limits. Before purchase, we show whether a beat includes samples or shared, non-exclusive sounds, and any limits on your use. After payment and before delivery, the rights schedule on your order names them, with sources, writers and required credits. You can review it and cancel for a full refund until delivery under § 6.
+
+Confirmed payment reserves both options for one buyer. We promptly void or refund any duplicate charge without granting another license. First delivery under § 6 closes both options permanently. The chosen public preview stays playable after sale under Beat License § 3. It is separate from the private files.
 
 ### 3 What each party supplies
 
-The producer is the licensor and is responsible for file accuracy, authority, originality, sample and collaborator clearances, prior licenses, credit details and its collaborators’ payments. Remove any conflicting buy-now sale or lease offers before listing here. Do not accept a competing grant while the listing or reservation is active. A seller may unlist a beat before a buyer reserves it.
+Producers are responsible for files, credits, originality, permissions, prior grants and paying collaborators. Remove competing offers before listing. Make no competing grant while listed or reserved. You may unlist before reservation.
 
-The one-sale rule follows the underlying Beat. A new name, tag, bounce, tempo change or alternate mix does not make the same Beat eligible for another reuse license. This restriction leaves the producer free to create independent music using the same style, production techniques or lawfully shared sounds.
+The one-sale rule follows the music through a new title, tag, export, tempo or mix. You can still make independent music using the same style, techniques or lawfully shared sounds.
 
-The buyer receives the commercial rights stated in the license. Each side receives 50% of composition income attributable to Buyer’s licensed releases and the producer receives no additional contractual master royalty. The license explains real authorship, direct payments, existing sample rights and the limits on Content ID. AuxRiot does not collect or distribute publishing income.
+Beat License § 4 sets the 50/50 songwriting income split. AuxRiot does not collect or distribute it. Packs have no split.
 
 ### Electronic records
 
-You may save or print the order and signed license. Where the law requires written consumer disclosures, we ask separately for consent to deliver them electronically for this order. You need email, an internet browser and software to open and save the displayed PDF. We ask you to confirm access in that format. Email hello@auxriot.com to update your address, withdraw consent for future disclosures or request paper copies at no charge. Withdrawal leaves prior agreements in effect and may delay a future transaction while we arrange paper delivery.
+Keep a copy of the order and license. Where required, consent separately to electronic delivery of written consumer disclosures for this order. You need email, a browser and software to open and save PDFs. Confirm you can access the format before consenting.
 
-## Pricing payments and tax
+Email support for address changes, free paper copies or withdrawal of consent for future disclosures. Earlier agreements stand. Paper delivery may delay later transactions.
+
+## Pricing, payments and tax
 
 ### 4 Prices and fees
 
-Sellers set their prices. US $20 is a suggestion and sellers may charge less. AuxRiot earns 20% of the agreed pretax sale price. Actual card-processing costs are deducted from the seller’s proceeds. The listing flow shows the calculation and estimated net. Rates vary by payment method, country or currency. The order statement identifies the actual deductions.
+Sellers set prices. $20 is only a suggestion for beats. AuxRiot earns 20% of the agreed pretax price. The seller pays actual card processing costs from their share. Rates vary. No sale fee applies to a free pack.
 
-A seller-funded code reduces both the fee base and the seller’s proceeds. For an AuxRiot-funded promotion we fund the discount and preserve the seller’s ordinary net on the approved price after any seller-funded discount. Our fee excludes separately collected tax. We give sellers at least 30 days’ notice of fee changes we control. For processor changes, we give notice as soon as reasonably practicable. We update the fee basis in the seller dashboard before affected sales. Sellers may unlist before a new sale. Signed orders keep their agreed fee terms.
+Seller discounts reduce the fee base and seller proceeds. AuxRiot funds its own promotions so the seller keeps the usual net after seller discounts.
 
-> For a US $100 sale with no tax or discount, at an illustrative processing rate of 2.9% + $0.30, AuxRiot earns $20.00, processing costs $3.20 and the seller’s net is $76.80.
+> On $100 without tax or discounts, AuxRiot gets $20. At an example rate of 2.9% plus $0.30, processing costs $3.20. The seller gets $76.80.
+
+We give sellers at least 30 days’ notice of fee changes we control and prompt notice of processor changes. Sellers may unlist before a new sale.
 
 ### 5 Payment, payout and tax responsibilities
 
-Stripe processes store payments through Stripe Connect. Sellers must accept the applicable Stripe Connected Account Agreement at https://stripe.com/legal/connect-account and complete required identity, bank and tax checks. Checkout identifies the licensor, the legal merchant for the card payment, the expected statement descriptor, the order total and how to contact AuxRiot. The receipt records those details. The payment role does not change who grants the music license.
+Sellers must accept the applicable [Stripe Connected Account Agreement](https://stripe.com/legal/connect-account) and complete required identity, bank and tax checks.
 
-Where required, checkout shows whether the producer declares they are acting as a trader, explains the effect on consumer protections and identifies which obligations each party undertakes.
+The buyer pays once through Stripe Connect. Checkout names the card merchant, the name on your card statement and the seller. As part of the charge, Stripe moves the seller’s share to the seller’s Stripe account. AuxRiot keeps its fee. Bank payouts are scheduled weekly on Mondays from available balances. Verification, disputes, refunds, Stripe restrictions and bank timing can affect arrival. Battle Credits cannot pay for store orders.
 
-Seller payouts are scheduled weekly from available balances. Verification, pending delivery, network or bank timing, disputes, refunds and Stripe restrictions can affect availability and arrival. AuxRiot may request or make an authorized adjustment through Stripe as described in § 8. We do not offer a stored-value wallet or escrow service. Battle Credits cannot be used for store purchases.
+AuxRiot collects and remits applicable sales tax where responsible under marketplace rules. Exemptions need documentation. Sellers handle income tax and taxes not collected for them. Provide information needed for required tax forms.
 
-Applicable sales tax or VAT is shown before payment. AuxRiot collects and remits taxes for which it is responsible as a marketplace facilitator. An exemption requires appropriate documentation. Sellers remain responsible for their income taxes and taxes not collected on their behalf. AuxRiot or Stripe may request tax information and issue forms as legally required for the payment setup.
+Where required for North Carolina sales, we make each seller’s gross sales and transaction count available within 10 days after month-end.
 
-For marketplace-facilitated sales sourced to North Carolina, where required, we make each seller’s gross sales and count of separate transactions available within 10 days after month-end. A payout statement distinguishes taxes, platform fees, processing costs, discounts and adjustments from net proceeds.
+## Delivery, cancellations and refunds
 
-## Delivery cancellations and refunds
+### 6 Taking delivery of a beat
 
-### 6 Taking delivery
+The exclusive license starts on the first intentional, successful private delivery of any purchased audio file or stems ZIP after payment. We record completed deliveries. A link, stream, automatic fetch, failed transfer or contract download does not count.
 
-Buyers receive the signed agreement, receipt and private files. Links expire after seven days. Get a fresh link during the initial delivery window or re-download an activated purchase while the service and lawful access remain available. Save local copies. If suspended, email hello@auxriot.com for purchase records and any files you can still lawfully receive. We verify the buyer. Link expiry, suspension, account closure or a service interruption does not end an active license.
+Until then, cancel on your purchases page or email support with your order number for a full refund. If we cannot establish delivery before your request reached us, we honor it. An old link cannot activate a canceled order.
 
-Before the first successful, intentional delivery of paid audio or stems, you may cancel for a full refund. An issued link, public stream, automatic fetch, failed transfer or download of the contract does not count. We use authenticated delivery records and investigate reported failures. Tell us about a problem at hello@auxriot.com with the order number. We pause the initial window while an AuxRiot delivery failure prevents access.
+If no delivery occurs within 14 calendar days after the files first become lawfully available to you, we automatically cancel and start a full refund at expiry. That period pauses while an AuxRiot delivery failure prevents access. A new link does not restart it.
 
-A cancellation received before first successful delivery takes effect on receipt. If a download is in progress, we compare the two events. If we cannot establish delivery before the request, we honor the cancellation and disable further access. The beat stays off the market unless non-delivery can be verified. A stale link cannot activate a canceled order. Any different beat or materially changed file needs the buyer’s agreement.
+Relist only after refund or reversal, verified non-delivery, no prior activation, resolution of rights and payment issues and a new seller signature. After delivery, no resale to another buyer is allowed, even after a refund.
 
-An unclaimed order expires 14 calendar days after the files first become lawfully available to that buyer. Resending a link does not restart the period. AuxRiot initiates a full refund on expiry. Only after payment reversal or refund, verified non-delivery, no prior activation and resolution of outstanding rights or payment issues may the seller choose to sign and relist. Once any purchased audio or stems has been delivered, no resale to a different buyer is permitted.
+Save your files. Loss of account or file access alone does not end an active license. Email support for access problems.
 
 ### 7 Buyer remedies
 
-After first delivery, sales are final for change of mind. If promised files are missing, defective or materially different from the listing, contact us. We offer a working replacement or correction without unreasonable delay, or an appropriate refund when correction fails, is impractical, or law gives you that choice. Missing rights for an advertised use are material. We charge buyers no refund fee. A full refund includes refundable taxes and is issued to the original payment method where possible.
+After beat delivery or a pack download start, a change of mind does not qualify. For missing, broken or misdescribed files or missing rights for a promised use, email support with your order number. Section 11 also covers failed pack transfers.
 
-We confirm when we start a refund. Your bank and processor determine when it posts.
+We promptly offer a correction or replacement where practical. Changing the music or substituting different sounds needs your agreement. If we cannot fix the problem promptly, we issue a full refund unless you agree to keep usable material for a partial refund. Any stronger legal right applies.
 
-If a valid copyright notice blocks purchased files, we promptly email both parties the exact deadline. While blocked, reply for a full refund. We start it immediately on request. If access is still blocked at 5 p.m. Eastern time on the 14th business day after the block began, we start a full refund automatically. Count weekdays after the block date, excluding observed U.S. federal holidays.
+We start refunds promptly when due and confirm initiation. A full refund returns the price you paid. Full and partial refunds include refundable tax on the amount returned. We deduct no card or refund fees from buyers. Refunds go to the original payment method where possible. Bank posting times vary.
 
-The review cannot extend that date. If lawful access returns by then and Buyer has not requested a refund, the order continues. A refund already requested or due stays due. We never automatically recharge Buyer. Any earlier refund required by law takes priority. Missing rights on available files qualify for the misdescription remedy.
+**Copyright blocks.** If a valid copyright notice blocks access to purchased files, you may request a full refund while blocked, even after download. We start it immediately on request. This rule takes priority over replacement. A notice alone does not prove wrongdoing.
 
-Applicable consumer and card-dispute rights remain available. For covered EU or UK consumer sales of digital content, the ordinary withdrawal period is 14 days after the contract is concluded. Checkout explains the applicable deadline and how to withdraw. To start early, a consumer must separately request immediate supply and acknowledge loss of the statutory withdrawal right when supply begins. We confirm the choice in a form the buyer can keep before delivery. Otherwise delivery waits until the applicable period ends. The voluntary pre-delivery refund still applies. To withdraw, use the online option where provided or email a clear request to hello@auxriot.com.
+For beats, if access remains blocked at 5 p.m. Eastern time on the 14th business day after the block began, we start a full refund automatically. The same automatic refund and deadline apply to paid packs. Business days are weekdays excluding observed U.S. federal holidays. Count from the first business day after the block date.
+
+Review cannot extend this deadline. If access returns in time, the order continues unless a refund was requested or due. Those refunds still stand. No automatic recharge. Any earlier refund required by law takes priority.
+
+Applicable consumer and card-dispute rights remain available.
 
 ## Disputes and seller recovery
 
 ### 8 Who funds refunds and chargebacks
 
-AuxRiot initiates refunds promised here even if the producer has already received a payout. We coordinate the processor reversal, return our fee on a reversed sale, adjust refundable tax and credit sums already recovered. We send the seller an itemized notice showing the reason, credits and balance. The following limits apply.
+We start refunds even after payout. We return our 20% fee on the reversed pretax amount and adjust tax. On a $20 partial refund without tax or discounts, we return $4 and the seller returns $16. Count card costs once. Credit prior recoveries and adjust promotions to prevent double recovery.
 
-- **Ordinary reversal or seller-caused defect.** The seller returns the net proceeds received, or gives up unpaid proceeds. The seller bears actual, unreimbursed processing costs. A documented, material seller breach, including a missing promised clearance, also makes the seller responsible for reasonable, directly attributable, unreimbursed dispute fees. AuxRiot credits its fee and all processor or tax recoveries. We reconcile any promotion we funded so recovery does not exceed the loss.
-- **Disputed copyright claim.** A notice alone does not establish a seller breach. While unresolved, the reversed sale is unwound at net proceeds and AuxRiot bears unrecovered processing costs. We give the seller the evidence we can lawfully share, normally ten business days to respond before a final fault allocation, and a written decision. If a fulfilled sale was unwound solely because of a demonstrably mistaken claim, we restore the innocent seller’s net and bear the remaining costs. A putback by itself does not establish ownership.
-- **Payment fraud or platform error.** AuxRiot bears unrecovered processor and dispute costs for unauthorized-card fraud or our own error absent seller involvement or breach. On a reversed, fulfilled sale caused solely by our error, we restore the innocent seller’s net. Otherwise a reversed transaction returns the parties’ sale proceeds as above. Where a dispute is won, we promptly credit recovered sums to the party that bore the loss.
+- **Ordinary refunds and seller defects.** The seller returns or gives up the affected net proceeds and bears actual unrecovered card costs, including for packs canceled before download. This excludes costs assigned to AuxRiot below. Only a documented material seller breach, such as a missing promised clearance, shifts reasonable, directly related, unrecovered dispute fees to the seller.
+- **Disputed copyright.** Pending review, the seller returns net proceeds and AuxRiot bears unrecovered card costs. We share evidence as allowed, normally give the seller ten business days to respond and decide in writing. If a clearly mistaken claim alone reversed a fulfilled sale, we restore the innocent seller’s net and bear remaining costs. Restoring access alone does not prove ownership.
+- **Card fraud or our error.** Without seller involvement or breach, AuxRiot bears unrecovered processing and dispute costs. The seller gives up the reversed net proceeds. If our error alone reversed a fulfilled sale, we restore the innocent seller’s net. An unauthorized charge grants the cardholder no license.
 
-Banks set card-dispute deadlines. We may temporarily hold the disputed amount while seeking evidence and release it when the reason ends. A provisional chargeback alone does not terminate the license. A final full reversal has the effect of a full refund. Seller authorizes reversals, offsets against eligible proceeds, or direct repayment only as the law and Stripe agreements allow. We obtain any required bank-debit consent. Pay any unrecovered, undisputed balance within 30 days of the itemized notice. Email hello@auxriot.com to dispute an amount. We pause direct collection of the disputed part during review. Any amount upheld is due 30 days after our written decision. No double recovery.
+A chargeback is a reversal through the buyer’s bank. Bank deadlines apply. While a dispute is open, we may take back or hold the seller’s share of that sale. We pay it again if the dispute is won. A temporary reversal alone does not end a license. A final full reversal counts as a full refund. We promptly credit recoveries to whoever bore the loss.
+
+Sellers authorize reversals, deductions from eligible proceeds or direct repayment only as law and Stripe agreements allow. We obtain any required bank-debit consent. We itemize the reason, credits and amount owed. Pay any undisputed shortfall within 30 days of notice. Email support to dispute it. We pause direct collection of that part during review. Any amount upheld is due 30 days after our written decision.
 
 ### 9 Seller warranty claims
 
-For a third-party rights claim caused by a material breach of the seller’s rights warranties, the seller will defend and reimburse AuxRiot for reasonable documented defense costs, final judgments and approved settlements to the extent caused by that breach. Give prompt notice, reasonable cooperation and control of the defense to the seller, subject to independent participation at AuxRiot’s expense. Late notice relieves the seller only to the extent prejudiced. Neither side may bind the other to admissions, payments or ongoing obligations without written consent. AuxRiot bears losses attributable to its own misconduct.
+If a serious breach of a seller’s rights promises causes a third-party claim, the seller must defend AuxRiot and cover reasonable documented defense costs, final judgments and approved settlements to the extent caused by that breach.
+
+AuxRiot gives prompt notice, cooperates and lets the seller direct the defense. AuxRiot may participate at its own expense. Late notice reduces duties only to the extent it harms the defense. Neither side may bind the other without written consent. AuxRiot bears losses from its own misconduct.
 
 ### 10 Messages and disputes
 
-Listing Q&A is public. Private store messages are subject to the access and off-site-payment checks in the Privacy Policy. Off-site payment for a listed beat is prohibited. AuxRiot provides listings, checkout, delivery and its express refund service. It does not guarantee commercial success or third-party registrations. Site Terms § 9 governs platform liability, NC law and the Union County or Western District federal forum, subject to mandatory rights.
+Off-site payments for listed beats and packs are prohibited. The Privacy Policy governs access to private messages and any payment checks. Send contract notices to the other party or ask support to forward them with your order number. Copyright notices follow § 1.
+
+**Content ID** and similar tools automatically claim matching audio. Buyers and sellers must keep shared sounds and other ineligible audio out of matching references. If you cannot exclude them or protect authorized previews, do not enroll the recording. Check distributor settings too.
+
+If you or your distributor claim a permitted use, request release within two business days after receiving the URL or claim ID. Fix or disable the reference, cooperate and account for diverted income. This deadline binds only buyers and sellers.
+
+AuxRiot does not promise commercial success or registration. Site Terms § 9 governs platform liability and disputes. For disputes between buyer and seller, North Carolina and applicable U.S. federal law govern. Bring court claims only in a state court with jurisdiction in Union County, NC, or the U.S. District Court for the Western District of North Carolina if it has jurisdiction. Mandatory rights still apply. Either party may use an available voluntary Copyright Claims Board process.
+
+### 11 Sound packs
+
+A pack is a ZIP of sounds licensed non-exclusively to many buyers under the Sound Pack License. The maker chooses and lists each pack’s credit rule before sale. The maker must sign each version. The cover, demo, samples and contents list must accurately describe the ZIP.
+
+To change a listed pack, remove it, edit it and sign again before relisting. Each order permanently keeps its ZIP version, price, credit rule and license version. Earlier buyers can download their version after changes or normal removal, subject to lawful access and license status.
+
+AuxRiot sets how many completed sales a seller needs to offer free packs. During a promotion, all sellers may offer them. Free packs require an account, use the same license and may have a smaller file size limit.
+
+**First download.** Your license starts when you intentionally start the first ZIP download while signed in on a valid order. We record the first start and download count. We do not record completion. A preview, link, automatic fetch or license download does not count.
+
+Until that start, cancel a paid pack yourself on the purchases page for a full refund. Cancellation ends your right to download or use the pack. Packs have no 14-day expiry. Email support if you dispute a start. If we cannot establish a qualifying start before cancellation, we honor the cancellation.
+
+After a start, email hello@auxriot.com with the order number. If a download fails, we promptly provide a working copy or a full refund. Otherwise only the file, rights, copyright-block and legal remedies in § 7 apply. Free orders have no payment to refund.

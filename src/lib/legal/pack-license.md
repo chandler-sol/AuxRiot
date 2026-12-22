@@ -2,6 +2,8 @@
 
 *For loops, drum kits and other sound packs • Non-exclusive*
 
+Version 6 · Draft
+
 | | |
 | --- | --- |
 | Pack maker (licensor) | {seller} |
@@ -15,44 +17,60 @@
 
 ### 1 What you get
 
-The pack maker gives you a worldwide, perpetual, non-exclusive license to use the sounds in the pack in your own music and audio projects. You can release, stream, sell, perform, broadcast and license those projects, for clients too, with no limit on copies or streams. There are no royalties and no further payments to the pack maker for uses this license allows.
+The maker gives you worldwide permission to use these sounds in your own music and audio projects, including work for clients. You may release, copy, stream, sell, perform, broadcast and license those projects without limits on copies or streams. You owe no royalties or further payments to the maker for permitted uses.
 
-Your license starts when your order is complete. It stays yours even if the pack is later changed, repriced or taken down.
+Your license starts when you intentionally start your first signed-in ZIP download under Store Terms § 11. It lasts indefinitely, subject to §§ 6 and 7 and mandatory law. Later edits, price changes or normal removal do not change it. Free packs use the same rules.
 
 ### 2 Non-exclusive
 
-Other people can buy the same pack and use the same sounds. You don't own the sounds themselves; the pack maker keeps those rights. You own what you add: your arrangement, your performance and your finished recording, subject to other people's rights in the same sounds.
+Others may use the same sounds. Each owner keeps their existing rights. You keep the rights you own in your original additions, subject to any agreements with collaborators or clients.
 
 ### 3 Credit
 
-{credit_rule} If credit is required and you miss it by accident, fix it in the next reasonably available update after you notice or are told.
+{credit_rule}
 
-### 4 What you can't do
+The order fixes the maker’s choice. If required, use the exact credit in release credits or metadata. If neither is supported, use release notes you control where available. Pass the rule to clients, beat buyers and distributors. Credit alone creates no songwriting or royalty share.
 
-- Resell, give away, share, upload or sublicense the sounds as sounds: alone, in another pack or library, in a sampler instrument, or with only small changes such as pitch, tempo or format.
-- Publish a loop from the pack by itself, or with only small changes, as a finished song or beat.
-- Register a sound or loop from the pack by itself in Content ID, a trademark or a copyright registration, or claim that someone else's lawful use of the same sound infringes yours. Your finished song can be registered; tell the service which parts are licensed, non-exclusive material.
-- Use the sounds to train, fine-tune or build a dataset for a machine learning or AI model.
-- Use the sounds in an unlawful way.
+Fix an accidental omission promptly at the next available update. Keep proof if a distributor must make the change.
 
-Collaborators may use the sounds while working on your project. They need their own license to use them in other projects.
+### 4 What you can pass on and what you cannot do
 
-If you sell or license a beat that contains sounds from the pack, for example on AuxRiot, you may pass on the right to use that beat. Say in your listing that it contains non-exclusive sounds, and don't promise your buyer that nobody else can use them.
+**Finished projects.** Add meaningful creative work. You may sell an exclusive beat containing these sounds. Before sale, tell the buyer which sounds are shared, what credit is required and which limits apply. Exclusivity covers the beat as a whole. Nobody gets exclusive rights to the shared sounds.
 
-### 5 The pack maker's promises
+You may authorize clients and beat buyers to edit, add vocals, release the instrumental, sell, perform, stream, broadcast and pair that production with video, games or ads. This includes the authorized public preview after a beat sells. They may pass these permissions to their artists, labels, distributors and production clients only for that production and its permitted versions. Pass along these limits in writing.
 
-The pack maker promises that they made the sounds or have written permission to license them as described here, that the pack matches its listing, and that lawful use under this license needs no other permission or payment to them or, to their knowledge, to anyone else.
+**Source files.** Never sell, give away, upload or license sounds for separate reuse. This covers packs, libraries, sampler instruments, presets, exposed stems and editable sessions, even after editing. Do not publish a bare loop as a song or beat. Changing pitch, tempo or format, adding a tag or adding a token sound is not enough.
+
+You may privately share necessary files with collaborators who agree to use them only on your project, keep them secure, never pass them on and delete them when done. They need their own license for other projects. Deliver combined tracks if an isolated stem would expose a reusable sound.
+
+**Claims.** When registering a finished work, claim only rights you own. Identify excluded material where required. Do not claim a shared sound as your copyright or trademark or challenge another lawful user. Store Terms § 10 binds both maker and buyer on Content ID, distributor settings and claim repairs.
+
+**AI.** Do not use sounds, edits, extracts or derived data to train, fine-tune or improve AI or machine-learning models or build datasets for them. Do not authorize others to do so or submit material to tools whose terms permit that reuse. Ordinary editing and mastering tools that do not permit training on your files are allowed. Pass these limits to collaborators and clients.
+
+Do not use the sounds unlawfully.
+
+### 5 The pack maker’s promises
+
+The maker owns or has written permission for the recordings, compositions, performances, voices and other material. This authority covers raw sounds, demos, finished projects, client and beat buyer rights and the permissions that survive under § 6. Permission to use a sample only in a mix is insufficient.
+
+The pack matches its listing. The maker clears the cover and demos, keeps proof, discloses material AI sources and restrictions, and pays contributors. Promised uses require no further clearance or payment for the included material.
 
 ### 6 Delivery and refunds
 
-You can cancel for a full refund until you start your first download. After that, refunds are for files that are broken, missing or materially different from the listing, or where the law gives you that right. Contact hello@auxriot.com with your order number. We may offer a working replacement first. A refund ends this license and you must stop using and delete the files. Songs you released before the refund, made in good faith, may stay up when the refund was for a problem you didn't cause.
+Before the first download starts, cancel a paid pack on your purchases page for a full refund. After a start, email hello@auxriot.com with your order number. If a transfer fails, you get a working copy or a full refund. Store Terms §§ 7, 8 and 11 govern file problems, missing rights, copyright blocks, reversals and mandatory remedies. Save your copies.
 
-Keep your own copies. We aim to keep downloads available from your purchases page, but we can't promise it forever. If we get a valid copyright notice about a pack, we may block its download while it is reviewed.
+A claim alone does not end this license. Pause new uses of disputed material and alert affected partners. A correction or partial refund preserves authorized uses of material you keep.
+
+A full refund ends this license except as stated below. Stop new use. Delete source files and ask collaborators to do the same. Keep only necessary records and copies built into surviving projects.
+
+Use the first notice of the issue as the cutoff, or the refund date if earlier. Earlier good-faith releases may stay up if you did not cause the refund. A lawful, binding grant to an independent client or beat buyer made before that cutoff survives for that identified production, including its first release. It cannot expand to unrelated projects. No permission survives for rights the maker lacked. Seek removal of uses without permission.
 
 ### 7 Breaking the rules
 
-If you seriously break § 4 and don't fix it within 10 days of a written notice, the pack maker can end this license for future use. Projects released earlier that followed the license aren't affected.
+For a serious § 4 breach or deliberate or repeated credit omission, the maker may give written notice describing the problem. Stop prohibited use immediately. If you fail to fix it within ten calendar days after notice, the maker may end future use in writing. A timely credit correction awaiting a distributor counts as fixed. Store § 10’s shorter claim deadline still applies.
+
+On termination, earlier compliant releases and lawful client or beat grants survive within § 6’s limits, using the breach notice as the cutoff. Delete reusable source files. Termination alone creates no refund.
 
 ### 8 The parties
 
-This license is between the pack maker and the buyer. AuxRiot, operated by Chandler Solomon in Waxhaw, North Carolina, arranges the sale, takes payment, delivers the files and handles refunds under the Store Terms. The Store Terms cover liability, governing law and disputes. If a part of this license can't be enforced, the rest still applies. Rights you have under consumer law aren't limited by this license.
+The maker signs this offer. By ordering the paid or free pack, the buyer accepts this license and the Store Terms. Chandler Solomon, operating AuxRiot in Waxhaw, North Carolina, arranges the sale and handles delivery and refunds. Store Terms § 10 governs notices, law and disputes. If one part cannot be enforced, the rest stands where lawful. Mandatory consumer rights remain available.

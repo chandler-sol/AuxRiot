@@ -10,7 +10,7 @@ export type PackKind = (typeof PACK_KINDS)[number]['key'];
 export const kindLabel = (k: string) => PACK_KINDS.find((x) => x.key === k)?.label ?? 'Sound pack';
 
 /** Bump on a material change to pack-license.md: listed packs need signing again. */
-export const PACK_LICENSE_VERSION = '2026-12-21-p1';
+export const PACK_LICENSE_VERSION = '2026-12-22-v6';
 export const MAX_SOUNDS = 6;
 export const DEMO_SECONDS = 120;
 export const SOUND_SECONDS = 20;
@@ -18,15 +18,8 @@ export const MIN_PACK_CENTS = 200;
 export const MAX_ZIP_BYTES = 2 * 1024 * 1024 * 1024;
 export const MAX_FREE_ZIP_BYTES = 500 * 1024 * 1024;
 
-export const PACK_SELLER_ITEMS = [
-	'I made these sounds, or I have written permission to license them this way. Nothing in the pack is copied from another pack, a sample library or a recording that doesn’t allow resale as sounds.',
-	'I understand a pack can be sold to many buyers, and each buyer keeps their license for good, even if I later change the pack or take it down.',
-	'The cover, demo, contents list and showcased sounds honestly describe the ZIP buyers download.',
-	'I agree to the Store Terms and to license this pack under the Sound Pack License, including the credit choice I made.'
-];
-
 export const packBuyerStatement = (title: string, total: string | null) =>
-	`I am 18 or older and agree to the Store Terms and Sound Pack License for "${title}". I understand it is non-exclusive, and that once I start the download, refunds are only for files that are broken, missing or not as described.${total ? ` By selecting ‘Agree and pay ${total}’ I sign this order electronically.` : ''}`;
+	`I am 18 or older and agree to the Store Terms and Sound Pack License for "${title}". I understand it is non-exclusive, and that once I start the download, a change of mind doesn't qualify for a refund.${total ? ` By selecting ‘Agree and pay ${total}’ I sign this order electronically.` : ''}`;
 
 export type PackLicenseFields = {
 	seller: string | null; sellerCredit: string; creditRequired: boolean; buyer: string | null; title: string; packId: string; version: number;

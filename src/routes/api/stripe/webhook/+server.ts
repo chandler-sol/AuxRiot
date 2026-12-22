@@ -2,6 +2,7 @@ import type { RequestHandler } from './$types';
 import { getEnv } from '#lib/server/util.ts';
 import { verifyWebhook } from '#lib/server/stripe.ts';
 import { notifyRefund, onAsyncSucceeded, onDisputeClosed, onDisputeCreated, onSessionClosed, onSessionCompleted } from '#lib/server/checkout.ts';
+import { onServiceChargeRefunded, onServiceDispute, onServiceSession } from '#lib/server/serviceorders.ts';
 import { onPackChargeRefunded, onPackDispute, onPackSession } from '#lib/server/packs.ts';
 
 /**
@@ -18,6 +19,8 @@ export const POST: RequestHandler = async ({ request }) => {
 	const event = JSON.parse(payload) as { id: string; type: string; data: { object: Record<string, unknown> } };
 	const obj = event.data.object as never;
 	try {
+		if (event.type.startsWith('checkout.session.') && (await onServiceSession(env, event.type, obj))) return new Response('ok');
+		if (event.type.startsWith('charge.dispute.c') && (await onServiceDispute(env, obj, event.type.endsWith('closed')))) return new Response('ok');
 		// Sound packs have their own orders; their handlers say whether the event was theirs.
 		if (event.type.startsWith('checkout.session.') && (await onPackSession(env, event.type, obj))) return new Response('ok');
 		if (event.type.startsWith('charge.dispute.c') && (await onPackDispute(env, obj, event.type.endsWith('closed')))) return new Response('ok');
@@ -38,6 +41,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				// Refunds issued from the Stripe dashboard: mirror them on the order.
 				const c = event.data.object as { payment_intent?: string; refunded?: boolean };
 				if (c.refunded && c.payment_intent) {
+					await onServiceChargeRefunded(env, c.payment_intent);
 					await onPackChargeRefunded(env, c.payment_intent);
 					const r = await env.DB.prepare(
 						`UPDATE orders SET status = 'refunded', refunded_at = ?, refund_reason = COALESCE(refund_reason, 'stripe_dashboard') WHERE stripe_payment_intent = ? AND status = 'paid' RETURNING id`

@@ -5,7 +5,7 @@
 	import LegalDoc from '#lib/components/LegalDoc.svelte';
 	import { money } from '#lib/store.ts';
 	import { fillLicenseV5 } from '#lib/license.ts';
-	import { buyerStatement, RECORDS_CONSENT } from '#lib/signing.ts';
+	import { buyerStatement, FULL_PREVIEW_ACK, RECORDS_CONSENT, SOUNDS_NOTE, US_CONFIRM } from '#lib/signing.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -18,6 +18,8 @@
 	let role = $state('');
 	let agreed = $state(false);
 	let records = $state(false);
+	let us = $state(false);
+	let fullPreview = $state(false);
 	let busy = $state(false);
 	const total = $derived(stems === '1' ? (it.stemsPriceCents ?? it.priceCents) : it.priceCents);
 	const pkg = $derived(stems === '1' ? 'Exclusive + Stems' : 'Exclusive');
@@ -58,7 +60,7 @@
 			buyerSignature: { name: buyerName, capacity: forEntity ? role : 'self', at: null, id: null }
 		})
 	);
-	const ready = $derived(agreed && records && buyerName.length >= 3 && (!forEntity || (entity.trim().length >= 2 && role.trim().length >= 2)));
+	const ready = $derived(agreed && records && us && (!data.fullPreview || fullPreview) && buyerName.length >= 3 && (!forEntity || (entity.trim().length >= 2 && role.trim().length >= 2)));
 </script>
 
 <svelte:head><title>Checkout · {it.title} · AuxRiot</title></svelte:head>
@@ -98,7 +100,17 @@
 		<p class="small lead">You're buying an <strong>exclusive license</strong> directly from the producer. It's a contract between the two of you; AuxRiot arranges the sale, delivers the files and handles refunds. The key points:</p>
 		<ul class="keys">
 			{#each highlights as h (h)}<li>{h}</li>{/each}
+			<li>{data.fullPreview ? 'The full beat stays streamable on AuxRiot after you buy it.' : `The public preview (${it.previewLabel}) stays up after you buy it.`} Nobody can download it.</li>
 		</ul>
+		{#if data.rightsPublic && (data.rightsPublic.sounds || data.rightsPublic.ai || data.rightsPublic.voice || data.rightsPublic.limits)}
+			<div class="shared small">
+				<strong>Good to know</strong>
+				{#if data.rightsPublic.sounds}<p>This beat includes samples or shared sounds. You'll see exactly what they are, and any credit they need, after you pay and before you download. Not happy with them? Cancel for a full refund.</p>{/if}
+				{#if data.rightsPublic.ai}<p>Parts of this beat are AI-generated. Details come with your license.</p>{/if}
+				{#if data.rightsPublic.voice}<p>It includes a recognizable voice or likeness, with permission.</p>{/if}
+				{#if data.rightsPublic.limits}<p><strong>Limits on use:</strong> {data.rightsPublic.limits}</p>{/if}
+			</div>
+		{/if}
 		<fieldset class="who">
 			<legend class="mono">Signing as</legend>
 			<div class="yn">
@@ -128,11 +140,21 @@
 		<p class="mono stepn"><span>3</span> Sign &amp; pay</p>
 		<label class="agree" class:on={agreed}>
 			<input type="checkbox" name="agree" bind:checked={agreed} />
-			<span>{buyerStatement(beatAndPackage, totalText)} <span class="muted">(<a href="/store/terms" target="_blank">Store Terms</a> · <a href="/store/license" target="_blank">License</a>)</span></span>
+			<span>{buyerStatement(beatAndPackage, totalText)}{data.rightsPublic?.sounds ? ` ${SOUNDS_NOTE}` : ''} <span class="muted">(<a href="/store/terms" target="_blank">Store Terms</a> · <a href="/store/license" target="_blank">License</a>)</span></span>
 		</label>
 		<label class="agree" class:on={records}>
 			<input type="checkbox" name="records" bind:checked={records} />
 			<span>{RECORDS_CONSENT}</span>
+		</label>
+		{#if data.fullPreview}
+			<label class="agree" class:on={fullPreview}>
+				<input type="checkbox" name="full_preview" bind:checked={fullPreview} />
+				<span>{FULL_PREVIEW_ACK}</span>
+			</label>
+		{/if}
+		<label class="agree" class:on={us}>
+			<input type="checkbox" name="us" bind:checked={us} />
+			<span>{US_CONFIRM}</span>
 		</label>
 		<dl class="facts small">
 			<dt>Licensor</dt><dd>{lic.producerParty ?? `@${it.seller.username}`}</dd>
@@ -147,6 +169,8 @@
 </form>
 
 <style>
+	.shared { border-left: 4px solid var(--pink); background: var(--ink-2); padding: 10px 12px; border-radius: var(--radius); }
+	.shared p { margin: 4px 0 0; overflow-wrap: anywhere; }
 	.kicker { margin: 8px 0 10px; }
 	.kicker a { color: var(--muted); text-decoration: none; }
 	.headline { font-size: clamp(3rem, 14vw, 4.6rem); line-height: 0.9; margin: 0 0 20px; }

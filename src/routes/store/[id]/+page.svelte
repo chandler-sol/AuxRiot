@@ -49,6 +49,13 @@
 	<Player src={it.preview.src} peaks={it.preview.peaks} durationMs={it.preview.durationMs} name={it.title} accent={it.color} variant="compact" />
 	{#if details}<p class="mono details">{details}</p>{/if}
 	<p class="mono pvnote">Public preview: {it.previewLabel}{it.battled ? "" : " · stays up after it sells"}</p>
+	{#if data.rightsPublic && (data.rightsPublic.sounds || data.rightsPublic.ai || data.rightsPublic.limits)}
+		<p class="small shared">
+			{#if data.rightsPublic.sounds}Includes samples or shared sounds. Details unlock for the buyer.{/if}
+			{#if data.rightsPublic.ai}Parts are AI-generated.{/if}
+			{#if data.rightsPublic.limits}<strong>Limits on use:</strong> {data.rightsPublic.limits}{/if}
+		</p>
+	{/if}
 
 	<section class="buy" id="buy">
 		{#if it.hasStems && it.status !== 'sold'}
@@ -142,6 +149,7 @@
 <p class="mono small muted legal"><a href="/store/faq">Store FAQ</a> · <a href="/store/terms">Store Terms</a> · <a href="/store/license">Exclusive Beat License</a></p>
 
 <style>
+	.shared { margin: 0; overflow-wrap: anywhere; }
 	.kicker { margin: 8px 0 12px; }
 	.kicker a { color: var(--muted); text-decoration: none; }
 	.beat { position: relative; overflow: hidden; background: var(--ink-2); border-left: 6px solid var(--c); border-radius: var(--radius); padding: 20px 18px; display: grid; gap: 16px; min-width: 0; }

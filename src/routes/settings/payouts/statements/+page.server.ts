@@ -20,6 +20,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			        CASE WHEN p.status = 'refunded' THEN json_object('sellerReturnsCents', p.seller_net_cents, 'processingBorneBySellerCents', CASE WHEN p.refund_fault = 'ordinary' THEN p.processing_fee_cents ELSE 0 END, 'restoredToSellerCents', 0) END,
 			        0, p.title, 1
 			 FROM pack_orders p WHERE p.seller_id = ?1 AND p.paid_at IS NOT NULL AND p.amount_cents > 0
+			 UNION ALL
+			 SELECT v.id, v.status, v.kept_cents, v.kept_cents, 0, v.kept_tax_cents, v.fee_cents, v.processing_cents, v.net_cents, v.settled_at, v.refunded_at, v.end_reason, NULL, 0, v.title, 2
+			 FROM service_orders v WHERE v.seller_id = ?1 AND v.kept_cents IS NOT NULL
 			 ORDER BY paid_at DESC LIMIT 1000`
 		)
 		.bind(locals.user.id)
@@ -33,7 +36,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const lines = rows.results.map((o) => {
 		const b = o.refund_breakdown ? (JSON.parse(o.refund_breakdown) as { sellerReturnsCents: number; processingBorneBySellerCents: number; restoredToSellerCents: number }) : null;
 		return {
-			id: o.id, title: o.title, stems: !!o.includes_stems, pack: !!o.is_pack, paidAt: o.paid_at, status: o.status, refundReason: o.refund_reason, refundedAt: o.refunded_at,
+			id: o.id, title: o.title, stems: !!o.includes_stems, pack: o.is_pack === 1, service: o.is_pack === 2, paidAt: o.paid_at, status: o.status, refundReason: o.refund_reason, refundedAt: o.refunded_at,
 			price: o.list_price_cents, discount: o.discount_cents, sale: o.amount_cents, tax: o.tax_cents, fee: o.platform_fee_cents, processing: o.processing_fee_cents, net: o.seller_net_cents,
 			// What the refund changed for the seller (returned net, processing they carried, anything restored).
 			adjustment: o.status === 'refunded' ? -(b ? b.sellerReturnsCents + b.processingBorneBySellerCents - b.restoredToSellerCents : o.seller_net_cents) : 0

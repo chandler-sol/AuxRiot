@@ -9,8 +9,8 @@ import { sendEmail, layout } from './email.ts';
 import { businessDeadline, formatDeadline } from './bizdays.ts';
 import { recordAcceptance } from './acceptances.ts';
 import { merchantInfo } from './merchant.ts';
-import { buyerStatement, parseRights, RECORDS_CONSENT, rightsText } from '#lib/signing.ts';
-import { fileLine } from '#lib/license.ts';
+import { buyerStatement, FULL_PREVIEW_ACK, parseRights, RECORDS_CONSENT, rightsPublic, rightsText, SOUNDS_NOTE, US_CONFIRM } from '#lib/signing.ts';
+import { fileLine, previewLine } from '#lib/license.ts';
 
 /**
  * Exclusive beat checkout (Stripe Checkout, destination charge):
@@ -34,6 +34,7 @@ type ListingForSale = {
 	file_name: string | null; file_size: number | null; file_format: string | null; tagged: number; stems_name: string | null;
 	license_version: string | null; producer_signed_at: number | null; producer_signature: string | null; producer_capacity: string | null; producer_entity: string | null;
 	producer_credit: string | null; producer_acceptance_id: string | null; listing_version: number; rights_schedule: string | null;
+	entry_id: string | null; preview_key: string | null; preview_mode: string | null; preview_ms: number | null;
 	title: string; battle_status: string; round: number; rounds: number;
 	seller_name: string; stripe_account_id: string | null; payouts_enabled: number;
 };
@@ -45,7 +46,7 @@ export async function startCheckout(
 	opts: {
 		stems: boolean; legalName: string; origin: string; returnPath?: string;
 		/** v5 signing: who signs, for whom, and the separate electronic-records consent */
-		entity?: string; capacity?: string; agreed: boolean; recordsConsent: boolean; country?: string | null; request?: Request;
+		entity?: string; capacity?: string; agreed: boolean; recordsConsent: boolean; usConfirmed: boolean; fullPreviewAck: boolean; country?: string | null; request?: Request;
 	}
 ): Promise<{ url: string } | { error: string }> {
 	const db = env.DB;
@@ -59,12 +60,14 @@ export async function startCheckout(
 	if (entity && capacity.length < 2) return { error: 'Add your role at the company you are signing for.' };
 	if (!opts.agreed) return { error: 'Tick the box to sign the license and Store Terms.' };
 	if (!opts.recordsConsent) return { error: 'Agree to receive the order records electronically to continue.' };
+	if (!opts.usConfirmed) return { error: 'Confirm you are buying in the United States to continue.' };
 
 	const l = await db
 		.prepare(
 			`SELECT l.id, l.battle_id, l.seller_id, l.status, l.price_cents, l.stems_price_cents, l.stems_key, l.file_key, l.held_until, l.held_by,
 			        l.file_name, l.file_size, l.file_format, l.tagged, l.stems_name, l.license_version, l.producer_signed_at, l.producer_signature, l.producer_capacity,
 			        l.producer_entity, l.producer_credit, l.producer_acceptance_id, l.listing_version, l.rights_schedule,
+			        l.entry_id, l.preview_key, l.preview_mode, COALESCE(l.preview_duration_ms, e.duration_ms) AS preview_ms,
 			        COALESCE(l.title, b.title) AS title, b.status AS battle_status, COALESCE(b.rounds, 1) AS rounds, COALESCE(e.round, 1) AS round, u.username AS seller_name, u.stripe_account_id, u.payouts_enabled
 			 FROM listings l LEFT JOIN battles b ON b.id = l.battle_id LEFT JOIN entries e ON e.id = l.entry_id JOIN users u ON u.id = l.seller_id
 			 WHERE l.id = ?`
@@ -77,6 +80,8 @@ export async function startCheckout(
 	if (l.battle_id && !buyOpen(l.battle_status)) return { error: 'Buying opens when the battle ends.' };
 	if (!l.payouts_enabled || !l.stripe_account_id) return { error: `${l.seller_name} hasn't set up payouts yet, so this beat can't be bought right now.` };
 	if (!l.producer_signed_at || l.license_version !== STORE_DOCS_VERSION) return { error: `${l.seller_name} needs to sign the updated listing before this beat can be bought.` };
+	const fullPreview = !l.entry_id && l.preview_mode === 'full';
+	if (fullPreview && !opts.fullPreviewAck) return { error: 'This beat has a full-length public preview. Tick the box to confirm you understand it stays up.' };
 	const stems = opts.stems && !!l.stems_key && !!l.stems_price_cents;
 	const priceCents = stems ? l.stems_price_cents! : l.price_cents;
 
@@ -105,11 +110,12 @@ export async function startCheckout(
 		stems: stems ? `${l.stems_name ?? 'stems.zip'}${stemsHead?.etag ? ` (file id ${stemsHead.etag})` : ''}` : null,
 		rights: rightsText(parseRights(l.rights_schedule)),
 		credit: l.producer_credit ?? l.seller_name,
+		preview: previewLine({ entryId: l.entry_id, previewKey: l.preview_key, mode: l.preview_mode, durationMs: l.preview_ms }),
 		producer: { name: l.producer_signature ?? '', capacity: l.producer_capacity, entity: l.producer_entity, at: l.producer_signed_at }
 	};
 	const beatAndPackage = `"${l.title}"${l.rounds > 1 ? ` (round ${l.round})` : ''}, ${stems ? 'Exclusive + Stems' : 'Exclusive'}`;
 	const total = `$${(split.paidCents / 100).toFixed(2)}`;
-	const statement = `${buyerStatement(beatAndPackage, total)}\n${RECORDS_CONSENT}`;
+	const statement = `${buyerStatement(beatAndPackage, total)}${rightsPublic(parseRights(l.rights_schedule))?.sounds ? ` ${SOUNDS_NOTE}` : ''}\n${RECORDS_CONSENT}\n${US_CONFIRM}${fullPreview ? `\n${FULL_PREVIEW_ACK}` : ''}`;
 	const acceptanceId = await recordAcceptance(env, {
 		kind: 'order', userId: buyer.id, subjectId: orderId, docVersion: STORE_DOCS_VERSION, signerName: name, capacity, entity: entity || null, statement, request: opts.request,
 		snapshot: { listing_id: l.id, listing_version: l.listing_version, price_cents: split.paidCents, stems, manifest, merchant: merchant.line, producer_acceptance_id: l.producer_acceptance_id }

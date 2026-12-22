@@ -124,6 +124,14 @@ export function fillLicenseV5(doc: string, f: LicenseV5Fields) {
 		.replace('Release [title and order ID]', `Release [song title] · ${f.orderId ? `order ${safe(f.orderId)}` : 'order ID'}`);
 }
 
+const clock = (ms: number) => `${Math.floor(Math.round(ms / 1000) / 60)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
+/** Which public preview stays up, and how long it is (License §1): "preview beats/x.mp3, Full, 3:12". */
+export function previewLine(p: { entryId: string | null; previewKey: string | null; mode: string | null; durationMs: number | null }) {
+	const time = p.durationMs ? `, ${clock(p.durationMs)}` : '';
+	if (p.entryId) return `entry ${p.entryId}, battle excerpt${time}`;
+	return `preview ${p.previewKey}${p.mode === 'full' ? ', Full' : ''}${time}`;
+}
+
 /** "Neon-Highway.wav (WAV, untagged, 48 MB, file id 3f2a9c…)" */
 export function fileLine(name: string | null, format: string | null, tagged: boolean, size: number | null, id?: string | null) {
 	const mb = size ? `${Math.max(1, Math.round(size / 1e6))} MB` : null;

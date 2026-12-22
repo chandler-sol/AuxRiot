@@ -24,6 +24,7 @@
 		return () => clearInterval(t);
 	});
 	const day = (ms: number) => new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+	import { STATUS_LABEL } from '#lib/serviceorders.ts';
 </script>
 
 <svelte:head><title>Your purchases · AuxRiot</title></svelte:head>
@@ -31,7 +32,10 @@
 <p class="mono muted kicker">Your purchases</p>
 <h1 class="headline">Your <span>{data.packs.length ? 'sounds.' : 'beats.'}</span></h1>
 
-{#if !data.orders.length && !data.packs.length}
+{#each data.services as o (o.id)}
+	<p><a href="/services/orders/{o.id}"><strong>{o.title}</strong></a> <span class="small muted">Service · {STATUS_LABEL[o.status]}</span></p>
+{/each}
+{#if !data.orders.length && !data.packs.length && !data.services.length}
 	<p class="muted">Nothing here yet. <a href="/store">Browse the store →</a></p>
 {/if}
 
@@ -60,6 +64,13 @@
 				</div>
 				<div class="acts"><a class="btn" href="/purchases/{o.id}/license" target="_blank">Order & license</a></div>
 			{:else}
+				{#if o.inside}
+					<details class="inside small" open={!o.delivered_at}>
+						<summary><strong>What's in this beat</strong></summary>
+						<ul>{#each o.inside as line, i (i)}<li>{line}</li>{/each}</ul>
+						{#if !o.delivered_at}<p class="muted">Check this before you download. Until then you can cancel for a full refund.</p>{/if}
+					</details>
+				{/if}
 				<div class="acts">
 					<a class="btn primary" href="/purchases/{o.id}/download/file">Download beat ({(o.file_format ?? 'audio').toUpperCase()})</a>
 					{#if o.includes_stems && o.has_stems}<a class="btn" href="/purchases/{o.id}/download/stems">Download stems (ZIP)</a>{/if}
@@ -109,11 +120,18 @@
 					<p class="small muted">Refunded in full. Downloads are closed and the license has ended.</p>
 				{:else}
 					<div class="acts">
-						{#if o.blocked_at}<p class="small wait">Temporarily unavailable because of a copyright notice. Email hello@auxriot.com for a refund.</p>
+						{#if o.blocked_at}
+							<p class="small"><strong>Temporarily unavailable</strong> because of a copyright notice.{#if o.amount_cents} Take a full refund now, or wait.{#if o.blockDeadline} If it's still blocked on <strong>{o.blockDeadline}</strong>, we start your full refund automatically.{/if}{/if}</p>
+							{#if o.amount_cents}
+								<form method="POST" action="?/packBlockRefund" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
+									<input type="hidden" name="order_id" value={o.id} />
+									<button class="btn primary" disabled={busy}>{busy ? 'Starting…' : 'Refund me now'}</button>
+								</form>
+							{/if}
 						{:else}<a class="btn primary" href="/purchases/pack/{o.id}/download" data-sveltekit-reload>Download pack (ZIP)</a>{/if}
 						<a class="btn" href="/purchases/pack/{o.id}/license" target="_blank">License</a>
 					</div>
-					{#if o.amount_cents && !o.first_download_at}
+					{#if o.amount_cents && !o.first_download_at && !o.blocked_at}
 						{#if confirmCancel === o.id}
 							<form method="POST" action="?/cancelPack" class="acts" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; confirmCancel = null; }; }}>
 								<input type="hidden" name="order_id" value={o.id} />
@@ -135,6 +153,9 @@
 {/if}
 
 <style>
+	.inside { border-left: 4px solid var(--pink); background: var(--ink-2); padding: 10px 12px; border-radius: var(--radius); overflow-wrap: anywhere; }
+	.inside ul { margin: 6px 0 0; padding-left: 18px; }
+	.inside p { margin: 6px 0 0; }
 	.kicker { margin: 8px 0 10px; }
 	.headline { font-size: clamp(3rem, 14vw, 5rem); line-height: 0.9; margin: 0 0 20px; }
 	.headline span { color: var(--pink); }

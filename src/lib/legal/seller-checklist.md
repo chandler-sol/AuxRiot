@@ -1,40 +1,52 @@
 # AuxRiot Seller Agreement Checklist
 
-Version 5 · November 27, 2026
+Version 6 · Effective December 22, 2026
 
 *Step one • Enable selling on this account*
 
-These account-level commitments apply to future listings. You will see, check and sign the separate beat-specific offer whenever you publish a listing or materially revise it. Keep a copy of the terms and listing you sign.
+These commitments cover future listings. Sign each beat offer below. For packs, use the separate Pack Maker Checklist. Keep a copy of each agreement.
 
-- ☐ I am at least 18, have legal capacity and am signing as myself or for the legal entity identified in my seller account. I will provide an accurate legal name and use a separate public production credit if desired.
-- ☐ I agree to the Store Terms and the relevant Stripe connected-account terms. I will complete required identity, payout and tax verification. Weekly payouts depend on available balances.
-- ☐ I understand the 20% platform fee on the approved pretax price, the disclosed processing costs, seller-funded discounts and AuxRiot-funded promotions. I handle my income taxes and my collaborators’ shares.
-- ☐ I understand the refund, chargeback and recovery rules in Store Terms §§ 6-9. If a copyright notice blocks paid access, the buyer may request an immediate refund. If access is still blocked at the 14-business-day deadline, AuxRiot starts a refund automatically. If I owe a balance directly, I get an itemized notice and 30 days to pay the undisputed amount. I may dispute a charge and authorize only the stated lawful recoveries.
-- ☐ I will handle store payments on AuxRiot. Battle Credits cannot purchase a beat. I will cooperate on rights claims and promptly report conflicting sales, grants or registrations. Select “Agree and enable selling.”
+- ☐ I am at least 18 and legally able to sign. I give my legal name and have authority for any named organization. My public credit may differ.
+- ☐ I accept the Store Terms and applicable Stripe connected-account terms. I need a U.S. payout account and will complete identity, bank and tax checks. Monday payouts depend on available balances.
+- ☐ I understand the 20% pretax fee, card costs, discounts and promotions in Store § 4. I pay my income taxes and contributors.
+- ☐ I accept the refund, chargeback and rights-claim rules in Store §§ 6 through 9 and § 11. I authorize only the recoveries in § 8. I may dispute an amount and have 30 days after itemized notice to pay an undisputed shortfall.
+- ☐ I keep store payments on AuxRiot. I will report conflicts promptly, help with claims and request release of mistaken claims within two business days under Store § 10.
+
+Select “Agree and enable selling.”
 
 ### If a sale is reversed after payout
 
-Using the $100 example in Store Terms § 4, an ordinary refund with unrecovered processing of $3.20 returns the seller’s $76.80 payout and charges the seller the $3.20 processing cost. AuxRiot returns its $20 fee. If a delivered sale is lost to card fraud without seller involvement, the seller can lose the payout and cannot resell the Beat. An unauthorized charge does not make the cardholder a licensee. AuxRiot bears unrecovered processing and dispute costs. Section 8 explains the protections for a platform error or a demonstrably mistaken copyright claim.
+In Store § 4’s $100 example, an ordinary full refund costs me the $76.80 paid out plus $3.20 in unrecovered processing. AuxRiot returns $20. I may lose my payout to card fraud. A delivered beat still cannot be resold. Store § 8 explains exceptions for fraud, platform error and mistaken claims.
 
-### What I see each time I list
+### What I check before listing
 
-The beat ID, file manifest and tag status, package options, approved prices and discounts, public credit name, preview, rights schedule and version of the Exclusive Beat License are presented together. I can save them and correct an error before signing. Changing those material terms requires a new acceptance.
-
-Store support • hello@auxriot.com | Copyright • dmca@auxriot.com
+Check the beat ID, files, tag, packages, prices, discounts, public credit, preview, rights schedule and license version. Correct errors before signing. Material changes require a new signature.
 
 ## Sign each beat listing
 
 *Step two • Seller’s offer for [beat title and ID], version [listing version]*
 
-- ☐ I control or have documented authority to grant all rights offered in the identified recording and composition. I have written authority from all necessary collaborators, owners and publishers. Each direct collector whose cooperation is needed has agreed to honor the income split.
-- ☐ This Beat has never been sold, leased or licensed for another person’s creative reuse. I removed conflicting offers before listing. I will not make another grant while it is listed, reserved or exclusively licensed. After delivery I will never sell or lease the same Beat to another buyer, including under a new name, tag or mix, even following a refund, subject to the statutory rights in License § 2.
-- ☐ I have disclosed samples, material AI-generated elements, relevant tool restrictions and required voice or likeness clearances, or affirmatively selected none. The records cover previews, the advertised release and sync rights and offered stems. I have identified shared material and removed incompatible assets or packages and conflicting fingerprint claims.
-- ☐ The files match the manifest and tag status. Either package reserves both options for one buyer. An unused reservation may be canceled and refunded. First successful private audio or stem delivery activates exclusivity. Only the authorized previews may remain public after sale.
-- ☐ I accept the agreed 50/50 composition economics and no additional producer master royalty, the instrumental authorship rule, the bundled sync allocation and the accounting duties. I have reviewed the particular prices, fees, authorized discounts and expected net.
-- ☐ I electronically sign and offer this exact Exclusive Beat License and rights schedule to the one buyer who qualifies. I authorize completion only of the sale fields listed in License § 7. I will receive the final executed agreement. Type full legal name [seller signer] and capacity [self or entity role]. Select “Sign and list this beat.”
+- ☐ I have written authority for the recording, composition and promised uses. Everyone needed to honor the split, including direct collectors, has agreed.
+- ☐ This Beat has never been sold, leased or licensed for another person’s creative reuse. I removed competing offers. I will make no competing grant while listed or reserved. After delivery, I cannot resell it even after a refund or under a new title or mix, subject to Beat License § 2.
+- ☐ I identified all samples, shared sounds, credits, material AI use, tool restrictions and voice or likeness permissions, or confirmed none apply. My clearances cover releases, sync, partners, previews and offered stems. I removed incompatible material and conflicting matching claims.
+- ☐ My files and tags match the package. Both options reserve one Beat. I authorize the exact preview to stay public after sale under Beat License § 3. My portfolio limit stays two minutes even for Full.
+- ☐ I accept Beat License § 4’s 50/50 songwriting split, writer credits, sync allocation and accounting duties. I get no extra master royalty. I reviewed my net after fees.
+- ☐ I electronically sign this exact license and rights schedule for one buyer. I authorize only the completion allowed in Beat License § 7.
+
+Type full legal name [seller signer] and capacity [self or entity role]. Select “Sign and list this beat.”
 
 ### Buyer acceptance shown at checkout
 
-“I am 18 or older, have authority to sign, and agree to the displayed Store Terms and Exclusive Beat License for [beat and package]. I understand when delivery activates exclusivity and the refund rules. By selecting ‘Sign and pay [total]’ I sign this order electronically.” Typed name [buyer signer]. Use an unchecked consent control.
+**Beat purchase, unchecked before signing**
 
-Where early digital supply requires consent, show the following separate unchecked choice. “I expressly request supply before my withdrawal period ends. I acknowledge that I lose my statutory right to withdraw once digital supply begins.” Show the alternative delivery date and provide a copy of the choice with the order confirmation.
+- ☐ I am at least 18 and authorized to sign. I agree to the Store Terms and Exclusive Beat License for [beat and package]. I understand delivery, refunds and previews. By selecting “Sign and pay [total]” I sign electronically.
+
+Typed name [buyer signer].
+
+**Separate unchecked choice for Full previews only**
+
+- ☐ I understand anyone can still stream this entire beat on AuxRiot after I buy it.
+
+**All paid beat and pack orders**
+
+- ☐ I am buying in the United States. My billing address is in the United States.

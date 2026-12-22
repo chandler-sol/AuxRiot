@@ -31,7 +31,7 @@ export interface StoreItem {
 	sellerId: string;
 	/** Producer finished Stripe onboarding (checkout needs it). */
 	sellerPayouts: boolean;
-	/** The producer signed this listing under the current license (v5). */
+	/** The producer signed this listing under the current license. */
 	signedCurrent: boolean;
 	/** Someone is mid-checkout on this exclusive until then. */
 	heldUntil: number | null;

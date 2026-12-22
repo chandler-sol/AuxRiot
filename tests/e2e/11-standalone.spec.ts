@@ -40,7 +40,7 @@ test('producer lists a beat that never battled, and it sells', async ({ browser,
 	expect((await other.page.goto(`/sell/${id}`))!.status()).toBe(403);
 
 	// The seller checklist is covered elsewhere; set it up directly.
-	sql(`UPDATE users SET seller_agreed_at = 1, seller_agreement_version = '2026-11-27-v5', legal_name = 'Fresh Producer' WHERE id = '${p.id}'`);
+	sql(`UPDATE users SET seller_agreed_at = 1, seller_agreement_version = '2026-12-22-v6', legal_name = 'Fresh Producer' WHERE id = '${p.id}'`);
 	await page.reload();
 	await expect(page.locator('#title')).toHaveValue(title);
 	// The private full-quality file, through the real chunked upload.
@@ -50,6 +50,12 @@ test('producer lists a beat that never battled, and it sells', async ({ browser,
 	await page.locator('#price').fill('40');
 	await page.locator('#writers').fill('Sole writer and producer, 100%.');
 	for (const k of ['samples', 'ai', 'voice', 'restrictions']) await page.locator(`input[name=${k}_has][value=none]`).check();
+	// A half-answered draft saves; signing needs every line, shared sounds included.
+	await page.getByRole('button', { name: 'Save draft' }).click();
+	await expect(page.locator('.success')).toContainText('Saved as a draft');
+	await expect(page.locator('input[name=shared_has]:checked')).toHaveCount(0);
+	await page.locator('input[name=shared_has][value=yes]').check();
+	await page.locator('textarea[name=shared]').fill('Dusty Drums kit by Robo Loops, no credit needed.');
 	for (const c of await page.locator('input[name=commit]').all()) await c.check();
 	await page.locator('#signature').fill('Fresh Producer');
 	await page.getByRole('button', { name: 'Sign and list this beat' }).click();
@@ -74,14 +80,30 @@ test('producer lists a beat that never battled, and it sells', async ({ browser,
 	await expect(g.locator('h1.title')).toContainText(title);
 	await expect(g.locator('.battled')).toHaveCount(0);
 	await expect(g.locator('.pvnote')).toContainText('1:00 preview');
+	await expect(g.locator('.shared')).toContainText('Includes samples or shared sounds');
+	expect(await g.content()).not.toContain('Dusty Drums'); // the sources stay private until a sale
 
 	// Someone buys it: checkout accepts a beat with no battle, all the way to SOLD.
 	sql(`UPDATE users SET payouts_enabled = 1, stripe_account_id = 'acct_robot' WHERE id = '${p.id}'`);
+	sql(`UPDATE listings SET preview_mode = 'full' WHERE id = '${id}'`); // a full-length preview needs its own tick
 	const b = other.page;
 	await b.goto(`/store/${id}/checkout`);
 	await b.locator('input[name=legal_name]').fill('Fresh Buyer');
 	await b.locator('input[name=agree]').check();
 	await b.locator('input[name=records]').check();
+	await b.locator('input[name=us]').check();
+	await expect(b.locator('.shared')).toContainText('samples or shared sounds');
+	const early = await (await b.request.get(`/store/${id}/checkout`)).text(); // the page and the data behind it
+	expect(early).not.toContain('Dusty Drums');
+	expect(early).not.toContain('Sole writer and producer');
+	await expect(b.locator('button.pay')).toBeDisabled();
+	const skipped = await b.evaluate(async () => {
+		const body = new URLSearchParams({ legal_name: 'Fresh Buyer', agree: 'on', records: 'on', us: 'on' });
+		return (await (await fetch(location.pathname, { method: 'POST', body, headers: { 'x-sveltekit-action': 'true' } })).json()) as { type: string; data: string };
+	});
+	expect(skipped.type).toBe('failure'); // the server checks it too
+	expect(skipped.data).toContain('full-length public preview');
+	await b.locator('input[name=full_preview]').check();
 	await b.locator('button.pay').click();
 	// The robot has no real Stripe key, so it stops exactly at Stripe and nowhere earlier.
 	await expect(b.locator('.error')).toContainText(/checkout couldn't start/i);
@@ -91,8 +113,15 @@ test('producer lists a beat that never battled, and it sells', async ({ browser,
 	expect((await stripeEvent(baseURL!, 'checkout.session.completed', paid)).status).toBe(200);
 	await b.goto('/purchases');
 	await expect(b.locator('main')).toContainText(title);
+	await expect(b.locator('.inside')).toContainText('Dusty Drums kit'); // paid, not downloaded yet
 	expect((await b.goto(`/purchases/${o.id}/license`))!.status()).toBe(200);
-	await expect(b.locator('main')).toContainText(`preview ${l.preview_key}`);
+	await expect(b.locator('main')).toContainText(new RegExp(`preview ${l.preview_key}, Full, \\d+:\\d\\d`));
+	await expect(b.locator('main')).toContainText('Shared, non-exclusive sounds: Dusty Drums kit');
+	await expect(b.locator('main')).toContainText('Version 6');
+	const signed = one<{ statement: string }>(`SELECT statement FROM acceptances WHERE kind = 'order' AND subject_id = '${o.id}'`).statement;
+	expect(signed).toContain('anyone can still stream this entire beat');
+	expect(signed).toContain('named on my license after I pay');
+	expect(signed).toContain('My billing address is in the United States');
 	const dl = await b.request.get(`/purchases/${o.id}/download/file`);
 	expect(dl.status()).toBe(200);
 	expect((await dl.body()).length).toBeGreaterThan(1000);

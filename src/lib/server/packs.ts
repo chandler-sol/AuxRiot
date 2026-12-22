@@ -13,8 +13,9 @@ import { splitSale } from '#lib/store.ts';
 import { notify } from './notifications.ts';
 import { layout, sendEmail } from './email.ts';
 import { recordAcceptance } from './acceptances.ts';
+import { businessDeadline, formatDeadline } from './bizdays.ts';
 import { merchantInfo } from './merchant.ts';
-import { RECORDS_CONSENT } from '#lib/signing.ts';
+import { RECORDS_CONSENT, US_CONFIRM } from '#lib/signing.ts';
 import { MAX_FREE_ZIP_BYTES, MIN_PACK_CENTS, PACK_LICENSE_VERSION, packBuyerStatement } from '#lib/packs.ts';
 
 /** Master switch (Admin > Packs). Off until the pack terms are approved; admins can always look. */
@@ -30,7 +31,7 @@ export type PackRow = {
 	id: string; seller_id: string; status: string; kind: string; title: string; description: string; contents: string; genre: string | null; price_cents: number | null;
 	credit_required: number; credit_name: string | null; cover_key: string | null; demo_key: string | null; demo_peaks: string | null; demo_duration_ms: number | null;
 	zip_key: string | null; zip_name: string | null; zip_size: number | null; version: number; license_version: string | null; signature: string | null; signed_at: number | null;
-	acceptance_id: string | null; blocked_at: number | null; created_at: number; updated_at: number;
+	acceptance_id: string | null; blocked_at: number | null; block_deadline: number | null; created_at: number; updated_at: number;
 };
 type Audio = { src: string; peaks: number[]; durationMs: number };
 export type PackItem = {
@@ -113,7 +114,7 @@ export function priceProblem(cents: number | null, zipSize: number | null, freeA
 
 export async function startPackCheckout(
 	env: Env, buyer: SessionUser, packId: string,
-	opts: { legalName: string; agreed: boolean; records: boolean; origin: string; country?: string | null; request?: Request }
+	opts: { legalName: string; agreed: boolean; records: boolean; usConfirmed: boolean; origin: string; country?: string | null; request?: Request }
 ): Promise<{ url: string } | { error: string }> {
 	const db = env.DB;
 	if (!(await canUsePacks(db, buyer))) return { error: 'Packs open soon.' };
@@ -132,6 +133,7 @@ export async function startPackCheckout(
 	if (!p.payouts_enabled || !p.stripe_account_id) return { error: `${p.username} hasn't finished setting up payouts, so this pack isn't available right now.` };
 	const free = p.price_cents === 0;
 	if (!free && opts.country && opts.country !== 'US' && opts.country !== 'XX') return { error: 'Checkout is open to buyers in the United States for now.' };
+	if (!free && !opts.usConfirmed) return { error: 'Confirm you are buying in the United States to continue.' };
 	if (!free && !checkoutLive(env)) return { error: 'Checkout opens soon.' };
 	if (await db.prepare(`SELECT 1 FROM pack_orders WHERE pack_id = ? AND buyer_id = ? AND status IN ('paid', 'refunding')`).bind(p.id, buyer.id).first()) return { error: 'You already have this pack. Find it in your purchases.' };
 
@@ -144,7 +146,7 @@ export async function startPackCheckout(
 	const total = free ? null : `$${(split.paidCents / 100).toFixed(2)}`;
 	const acceptanceId = await recordAcceptance(env, {
 		kind: 'pack_order', userId: buyer.id, subjectId: id, docVersion: PACK_LICENSE_VERSION, signerName: name, capacity: 'self',
-		statement: `${packBuyerStatement(p.title, total)}\n${RECORDS_CONSENT}`, request: opts.request,
+		statement: `${packBuyerStatement(p.title, total)}\n${RECORDS_CONSENT}${free ? '' : `\n${US_CONFIRM}`}`, request: opts.request,
 		snapshot: { pack_id: p.id, pack_version: p.version, price_cents: split.paidCents, zip: p.zip_name, zip_key: p.zip_key, credit_required: !!p.credit_required, credit, seller_acceptance_id: p.acceptance_id }
 	});
 	const insert = db
@@ -241,7 +243,18 @@ async function sendPackReceipt(env: Env, id: string) {
 // Refunds and disputes
 
 /** Buyer cancels before starting the download. The status flip is what stops a download racing the refund. */
-export const cancelPackOrder = (env: Env, id: string, buyerId: string) => refund(env, id, 'buyer_cancel', 'ordinary', { buyerId });
+export async function cancelPackOrder(env: Env, id: string, buyerId: string) {
+	// While a copyright notice blocks the pack, the refund never costs the maker the card fees.
+	const blocked = await blockedFor(env, id, buyerId);
+	return blocked ? refund(env, id, 'copyright_block', 'auxriot', {}) : refund(env, id, 'buyer_cancel', 'ordinary', { buyerId });
+}
+const blockedFor = (env: Env, id: string, buyerId: string) =>
+	env.DB.prepare(`SELECT 1 FROM pack_orders o JOIN packs p ON p.id = o.pack_id WHERE o.id = ? AND o.buyer_id = ? AND o.status = 'paid' AND p.blocked_at IS NOT NULL`).bind(id, buyerId).first();
+/** Store Terms §7: while the pack is blocked, a buyer gets a full refund on request, downloaded or not. */
+export async function refundBlockedPack(env: Env, id: string, buyerId: string) {
+	if (!(await blockedFor(env, id, buyerId))) return { error: 'This order is not blocked.' };
+	return refund(env, id, 'copyright_block', 'auxriot', {});
+}
 /** Admin refund (broken, missing or misdescribed files; copyright). */
 export const refundPackOrder = (env: Env, id: string, reason: string, fault: 'ordinary' | 'auxriot') => refund(env, id, reason, fault, {});
 
@@ -267,6 +280,57 @@ async function refund(env: Env, id: string, reason: string, fault: 'ordinary' | 
 	await db.prepare(`UPDATE pack_orders SET status = 'refunded', refunded_at = ?, refund_reason = ?, refund_fault = ?, transfer_reversed = 1 WHERE id = ?`).bind(Date.now(), reason, fault, id).run();
 	await notifyPackRefund(db, o);
 	return { ok: true };
+}
+
+type Copy = { id: string; buyer_id: string; amount_cents: number; email: string };
+const paidCopies = async (db: D1Database, packId: string) =>
+	(await db.prepare(`SELECT o.id, o.buyer_id, o.amount_cents, u.email FROM pack_orders o JOIN users u ON u.id = o.buyer_id WHERE o.pack_id = ? AND o.status = 'paid'`).bind(packId).all<Copy>()).results;
+
+/** A valid copyright notice closes every copy's download. Buyers and the maker get the exact refund deadline. */
+export async function blockPack(env: Env, packId: string, origin: string): Promise<{ deadline: number } | { error: string }> {
+	const db = env.DB;
+	const now = Date.now();
+	const deadline = businessDeadline(now);
+	// Blocking twice must not push the deadline back.
+	const p = await db.prepare(`UPDATE packs SET status = 'removed', blocked_at = ?, block_deadline = ?, updated_at = ? WHERE id = ? AND blocked_at IS NULL RETURNING title, seller_id`)
+		.bind(now, deadline, now, packId).first<{ title: string; seller_id: string }>();
+	if (!p) return { error: 'That pack is already blocked, or it no longer exists.' };
+	const when = formatDeadline(deadline);
+	for (const o of await paidCopies(db, packId)) {
+		const paid = o.amount_cents > 0;
+		await notify(db, { userId: o.buyer_id, kind: 'order_refunded', text: `"${p.title}" is blocked by a copyright notice.${paid ? ` Refund any time, or automatically on ${when}.` : ''}`, url: `/purchases?pack=${o.id}` }).catch(() => {});
+		if (!paid) continue;
+		const text = `Your pack "${p.title}" is temporarily unavailable because of a copyright notice. You can take a full refund now, or wait. If it's still blocked on ${when}, we start your full refund automatically. If access returns by then and you haven't asked for a refund, your order continues. Until this is settled, hold off on new uses of these sounds.`;
+		await sendEmail(env, {
+			to: o.email, idempotencyKey: `pack-block:${o.id}:${now}`, subject: `Your pack "${p.title}" is temporarily unavailable`,
+			html: layout({ kicker: 'Order update', headline: 'Pack temporarily unavailable', body: `<p>${esc(text)}</p>`, button: 'See your options', url: `${origin}/purchases?pack=${o.id}`, footer: `Order ${o.id.toUpperCase()} · Questions: hello@auxriot.com` }),
+			text: `${text}\n\n${origin}/purchases?pack=${o.id}`
+		}).catch(() => {});
+	}
+	await notify(db, { userId: p.seller_id, kind: 'order_refunded', text: `A copyright notice blocked "${p.title}". Paid copies are refunded automatically if it's still blocked on ${when}. Email hello@auxriot.com with your side.`, url: '/settings/payouts/statements' }).catch(() => {});
+	return { deadline };
+}
+
+/** Lift a takedown or block. Orders that weren't refunded continue; the maker has to sign again to relist. */
+export async function restorePack(env: Env, packId: string) {
+	const db = env.DB;
+	const p = await db.prepare('SELECT title, seller_id, blocked_at FROM packs WHERE id = ?').bind(packId).first<{ title: string; seller_id: string; blocked_at: number | null }>();
+	const r = await db.prepare(`UPDATE packs SET status = 'unlisted', blocked_at = NULL, block_deadline = NULL, updated_at = ? WHERE id = ? AND status = 'removed'`).bind(Date.now(), packId).run();
+	if (!p?.blocked_at || !r.meta.changes) return;
+	for (const o of await paidCopies(db, packId)) await notify(db, { userId: o.buyer_id, kind: 'order_refunded', text: `"${p.title}" is available again. Your order continues.`, url: `/purchases?pack=${o.id}` }).catch(() => {});
+	await notify(db, { userId: p.seller_id, kind: 'order_refunded', text: `Access to "${p.title}" was restored. Sign it again to put it back on the store.`, url: `/sell/pack/${packId}` }).catch(() => {});
+}
+
+/** Cron: refund every paid copy of a pack that is still blocked at its deadline. */
+export async function runPackTimers(env: Env) {
+	if (!env.STRIPE_SECRET_KEY) return;
+	// Random order, so a few refunds that keep failing can't hold up everyone else's.
+	const due = await env.DB.prepare(`SELECT o.id FROM pack_orders o JOIN packs p ON p.id = o.pack_id WHERE o.status = 'paid' AND o.amount_cents > 0 AND p.blocked_at IS NOT NULL AND p.block_deadline <= ? ORDER BY random() LIMIT 40`)
+		.bind(Date.now()).all<{ id: string }>();
+	for (const o of due.results) {
+		const r = await refund(env, o.id, 'copyright_block', 'auxriot', {});
+		if ('error' in r) console.error('[timers] pack block refund', o.id, r.error);
+	}
 }
 
 async function notifyPackRefund(db: D1Database, o: { buyer_id: string; seller_id: string; title: string; amount_cents: number; tax_cents: number }) {
