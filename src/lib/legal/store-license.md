@@ -2,11 +2,11 @@
 
 *Agreement between the producer and buyer • Transaction record*
 
-Version 5 · November 27, 2026
+Version 6 · Draft
 
 ### 1 This sale
 
-The producer named below offers the identified beat to one buyer on these terms. “Beat” means the original instrumental recording and its underlying musical composition. “Buyer” and “Producer” include a named entity if its authorized adult representative signs. Both signers are at least 18 and have authority to enter this agreement.
+Producer offers this Beat to one Buyer. “Beat” means the original instrumental recording and the music written for it. Each signer is at least 18 and can sign for themselves or the named organization.
 
 | Order field | Agreed information |
 | --- | --- |
@@ -19,101 +19,132 @@ The producer named below offers the identified beat to one buyer on these terms.
 | Payment and versions | {paid_at} • {versions} • {merchant} |
 | Delivery and signatures | {delivered_at} • {producer_signature_record} • {buyer_signature_record} |
 
+On the signed order, the Files and preview row identifies the exact preview and its length. A full-length preview is marked “Full” with its running time.
+
 ### When the exclusive grant begins
 
-Producer signs the listing-specific offer. Buyer accepts it before payment. Confirmed payment reserves the Beat for Buyer and closes both purchase options. The exclusive grant activates on the first intentional, successful private delivery of any purchased audio file or stems ZIP to Buyer after payment. A public preview, certificate, link, automatic prefetch or failed download does not activate the grant.
+Producer signs the offer. Buyer accepts before paying. Confirmed payment reserves both packages for Buyer. Exclusive rights start only on the first intentional, successful private delivery of any purchased audio file or stems ZIP after payment.
 
-Until activation, Buyer may cancel for a full refund and has no commercial use rights. If Buyer has not taken delivery within 14 calendar days after files first become available for lawful delivery, AuxRiot cancels and refunds the order. Store Terms § 6 explains timing and access problems.
+Until then Buyer has no commercial rights and may cancel for a full refund. Store Terms § 6 sets the delivery rules and the 14-calendar-day deadline for automatic cancellation and refund.
 
 ## Use of the beat
 
 ### 2 Rights granted to Buyer
 
-On activation Producer grants Buyer, exclusively and worldwide for the copyright term, the rights Producer owns or is authorized to grant in the Beat for the following uses. The documented third-party rights and the reservations in this license apply. Producer retains title to the original Beat subject to the exclusive grant. Producer will not sell, lease or license the same Beat for another person’s creative reuse, including under a new title or as a materially identical alternate mix. The term and all restrictions on future grants are subject to statutory termination rights that cannot be waived. Exercising those rights is not a breach.
+On activation, Producer grants Buyer the exclusive worldwide rights described below in this Beat for the copyright term. Producer keeps ownership subject to this grant. The rights schedule and reserved previews apply.
 
-Buyer may edit or arrange the Beat, add vocals or instruments, create new recordings, reproduce and distribute releases, sell downloads and physical copies, stream, perform and synchronize the music with films, advertising, videos or games. Buyer may release the instrumental as delivered. Within this license and applicable law, no cap applies to sales, streams, performances, revenue or territory.
+**Shared sounds.** Exclusivity covers this Beat as a whole. Other people may use the same lawfully licensed sounds. Buyer receives permission to use those sounds within the permitted Beat-based works. Buyer cannot claim them exclusively or extract them for separate reuse.
 
-Buyer may authorize collaborators, labels, distributors and sync customers to the extent needed for a permitted release or production. Buyer must pass on relevant limitations and remains responsible for its own authorizations. Buyer may sell a finished instrumental to listeners. Buyer may not market the raw Beat or stems for another artist’s reuse, as a beat-store listing, sample pack or stock-music asset.
+After activation, Producer will never sell, lease or license this Beat to another person for creative reuse. Renaming it or making a substantially identical mix changes nothing. Any legal right to end a grant that cannot be waived still applies. Using that right is not a breach.
 
-Buyer may transfer a finished release or its master to a label or catalog purchaser under a signed agreement carrying forward the credit, publishing, accounting and preview protections. That recipient may exploit the identified release and gains no right to make other songs from the raw Beat. Except for succession by operation of law, transfer of the entire underlying exclusive license requires a writing signed by Buyer, Producer and successor. Preserve a single holder, give notice and honor accrued obligations.
+Buyer may edit and arrange the Beat, add vocals or instruments, create recordings, release the instrumental as delivered, make copies, sell downloads and physical copies, distribute, stream and perform. Buyer may pair the music with film, advertising, videos and games. This is called sync. There is no cap on copies, sales, streams, performances or revenue.
 
-For a new recording, Buyer owns the rights in its own new contributions and obtains any permissions or assignments from its performers, producers or label. The existing Beat remains subject to this license. Producer receives no additional contractual master royalty or master points. A tagged file is delivered as identified. Stems are included only if the purchased package says so.
+Buyer may authorize collaborators, labels, distributors and sync clients to use the music as needed for permitted releases and productions. Pass on applicable restrictions and credits. Buyer remains responsible for the permissions it gives.
+
+Buyer may sell the finished instrumental to listeners. Buyer may not offer the raw Beat or stems for someone else’s reuse, including through a beat store, sample pack or stock library.
+
+Buyer may transfer a finished release or its master, meaning the recording, to a label or catalog buyer. The signed transfer must preserve credits, publishing, accounting, shared-sound limits and previews. It covers that release only. It gives no right to make new songs from the raw Beat.
+
+Except where the law transfers rights automatically, transferring this entire license requires a writing signed by Buyer, Producer and the successor. Keep one holder, notify the parties and honor obligations already owed.
+
+Buyer owns its original additions subject to agreements with others. Buyer must secure permissions from its contributors. Producer gets no extra contractual share of master income. The ordered package controls tags and stems.
 
 ### 3 Public previews and credit
 
-AuxRiot may keep the finished battle online with a SOLD mark and its original streaming excerpt of up to two minutes. Producer may use up to two minutes in a portfolio or showreel as a non-downloadable showcase, without standalone monetization or a new commercial license. These limits override broader public promotion rights in the Site Terms for the sold Beat. Producer and Buyer authorize AuxRiot and its providers to store and privately deliver the purchased files and order records. Lawful removal still applies.
+Producer authorizes AuxRiot and its providers to keep streaming the agreed public preview after sale. Buyer accepts this ongoing public use. It stays on the sold listing and, where applicable, the finished battle page, subject to lawful removal.
 
-Credit Producer as “Prod. by {producer_credit}” in release metadata and accompanying credits wherever the service supports them. An inadvertent omission may be corrected in the next reasonably available update. Intentional or repeated omissions remain actionable.
+- **Battle beat.** The original battle excerpt runs up to two minutes.
+- **Fresh beat.** The producer chooses 30 seconds, 1 minute, 2 minutes or Full. Full means anyone can still stream the entire Beat after sale.
 
-Only Buyer or its authorized distributor or release successor may register an eligible resulting recording in Content ID or a similar system. Exclude ineligible material and allow authorized previews where supported. If a party or its distributor claims a permitted use by mistake, it must request release within two business days after receiving the affected URL or claim ID, cooperate to clear the claim and account for any diverted receipts. Producer must clear conflicting registrations before listing.
+Listeners get no download or reuse rights from the preview. Producer’s own portfolio or showreel may use up to two minutes, even for Full. That showcase must be non-downloadable, without separate monetization or a new commercial license. These limits override broader Site Terms promotion rights for this Beat.
+
+Both parties authorize AuxRiot and its providers to store and privately deliver purchased files and order records.
+
+Credit Producer as “Prod. by {producer_credit}” in release metadata and accompanying credits wherever supported. Also follow any shared-sound credits in the rights schedule. Correct accidental omissions in the next reasonably available update. Intentional or repeated omissions may be enforced.
+
+Only Buyer, its authorized distributor or an authorized release successor may enroll an eligible resulting recording in Content ID or similar matching tools. Producer must clear conflicting registrations before listing. Store Terms § 10 governs exclusions, authorized previews and claim repairs.
 
 ## Publishing and royalties
 
 ### 4 Dividing composition income
 
-For each Buyer release using the Beat, the Producer side and Buyer side each receive 50% of the composition income attributable to that release. The percentages total 100% of the composition side. The license price and master receipts are separate. Composition income includes writer and publisher performance income, mechanical royalties and the composition fee for sync, when received or credited to either side or its administrator.
+The composition is the songwriting, separate from the master recording. For each licensed Buyer release, the Producer side gets 50% of its composition income and the Buyer side gets 50%. The license price and master receipts are separate.
 
-Writers or their lawful assignees own their original new lyrics, melodies and other contributions. The economic split alone does not transfer ownership of those contributions. Income from unrelated works or from uses outside Buyer’s licensed release is excluded.
+Include writer and publisher performance income, mechanical royalties for reproductions and the composition share of sync fees received or credited to either side or its administrator. Exclude unrelated works and uses outside the licensed release.
 
-- **New songwriting.** The producer-side writers share 50% of the writer portion and the new writers share 50%. Corresponding publisher economics follow those percentages. Document the actual writers, publishers and any approved assignments before release as set out in § 7. On a newly written song, a buyer that contributed no authorship participates through its agreements with those entitled to the Buyer-side share.
-- **Instrumental with no new songwriting.** The original writers remain the credited writers. The 50% Buyer-side entitlement is a contractual share of composition receipts from Buyer’s licensed release. Original writers and publishers register accurately and account for Buyer’s share. No one is to register Buyer as a writer merely for buying the Beat.
+This split alone transfers no ownership of lyrics, melodies or other contributions. Rights stay with the actual writers or those who lawfully received them.
 
-Each side pays its own collaborators, administrators and promised sample or contributor shares from its half. Count receipts paid directly to a side’s rights holders toward its half. Producer must obtain written authority for these economics and uses, including from anyone collecting directly. Do not list or release on these terms if an existing agreement prevents this division. Preserve legally nonwaivable payments and follow society rules for direct payment. Where direct splitting is unavailable, the receiving party accounts to the other side to the extent lawful.
+- **New songwriting.** Producer-side writers share half the writer portion. New writers share the other half. Publisher income follows those percentages. A Buyer who wrote nothing participates through agreements with those entitled to the Buyer-side share.
+- **Unchanged instrumental.** Credit the actual writers. Buying the Beat does not make Buyer a writer. Buyer’s half is a contractual share of composition receipts from that release. Original writers and publishers must register accurately and account for it.
+
+Each side pays its own contributors, sample obligations and administrators from its half. Count payments made directly to its rights holders toward that half. Count each payment once.
+
+Producer must obtain written agreement from everyone needed to honor the split, including direct collectors. Do not list or release if another agreement prevents it. Preserve payments the law protects and follow collection society rules. When direct splitting is unavailable, the recipient accounts to the other side as far as law allows.
 
 ### Sync fees and direct collections
 
-Buyer may authorize permitted sync uses without fresh Producer approval on each placement. This authority is limited to the controlled rights in the rights schedule. Honor any required third-party approval expressly identified there for a use outside the offer. Allocate a combined, unitemized sync fee 50% to master and 50% to composition unless both parties agree otherwise in writing. Use good-faith, commercially reasonable allocations for separately priced rights.
+Buyer may approve permitted sync uses without asking Producer each time. This covers only rights controlled under the schedule. Obtain any identified outside approvals for uses beyond the offer.
 
-> A $1,000 all-in sync fee with no deductions pays $500 to the master side. The $500 composition fee pays $250 to each side. Buyer controls the master-side receipts under this license.
+Split an unitemized combined sync payment equally between master and composition unless both parties agree otherwise in writing. Allocate separately priced rights reasonably and in good faith.
 
-Each side may administer its share. Within 45 days after a calendar quarter in which it collects for the other side, it sends a statement and pays the balance. Before splitting receipts, deduct only actual taxes withheld, genuine refunds and collection charges both sides approved in writing. Each side bears its own chosen commissions. Production and marketing costs cannot be deducted. Credit society payments once. Keep supporting records for three years and allow a reasonable annual inspection on notice, subject to confidentiality.
+> On $1,000 with no deductions, Buyer controls $500 for the master. Producer and Buyer sides each get $250 from the composition half.
+
+Each side may manage its share. Within 45 days after a calendar quarter in which one side collects for the other, it must send a statement and pay what it owes.
+
+Deduct only actual taxes withheld, genuine refunds and collection charges both sides approved in writing. Each side pays its own commissions. Do not deduct production or marketing costs. Keep records for three years and allow reasonable annual inspection on notice, subject to confidentiality.
 
 ## Clearances and buyer remedies
 
 ### 5 Producer’s promises
 
-Producer warrants that the Beat is original except for disclosed, lawfully cleared material, that no prior sale, lease or reuse license conflicts with this agreement, and that it has never been sold or licensed to another person for creative reuse. The permitted public previews are excepted. Producer has obtained written authority from each necessary co-owner, co-producer, writer, publisher, performer and other rights holder, or their authorized agent, covering the rights and financial commitments it makes here.
+Producer promises the Beat is original except for disclosed, cleared material. It has never been sold, leased or licensed to someone else for creative reuse. No earlier grant conflicts. The permitted previews do not count as earlier reuse licenses.
 
-Before listing, Producer identifies each third-party element, its license limits and its clearance records. Withhold any beat or package whose terms conflict with a promised use. Clear both the source recording and composition when needed. Clear public previews, commercial releases, permitted sync, sublicensing and any stem delivery actually offered. A sample licensed for use in a finished mix may be ineligible for isolated stem delivery or fingerprinting. Exclude an incompatible stem and identify what is delivered, or withhold that package or listing. A shared library sound remains available to other lawful users.
+Producer has written authority from every necessary owner, co-producer, writer, publisher, performer and other rights holder or authorized representative. It covers the uses and financial commitments here.
 
-Disclose materially AI-generated musical or audio elements, human creative contributions bearing on exclusivity, and any tool terms limiting transfer or commercial use. Obtain required permissions for a recognizable person’s voice or likeness. Routine editing, mixing or mastering tools alone do not require this disclosure. Withhold the listing if the promised exclusive rights cannot be substantiated.
+Before listing, identify third-party elements, sources, license versions, permissions, credit and limits. Keep proof. Clear the recording and composition as needed for public streaming after sale, instrumental release, commercial use, sync, authorized partners and the stems offered.
 
-Buyer may rely on these promises for the advertised uses. Producer cannot shift missing rights for a promised use to Buyer by disclosing a sample. Buyer clears its own additions and uses outside the grant. The rights schedule describes any third-party interests that remain. If a promised use is unavailable, Buyer has the remedies for material misdescription in the Store Terms.
+Permission to mix a loop into a beat may exclude delivering it alone or using it for matching. Omit incompatible stems and identify what remains, or withhold the package. Withhold the Beat if any promised right is unavailable. Disclosure alone cannot cure missing permission.
+
+Disclose material AI-generated music or audio, human contributions affecting exclusivity and tool terms limiting transfer or commercial use. Clear recognizable voices and likenesses. Routine editing, mixing or mastering alone needs no AI disclosure. Do not list if exclusivity cannot be supported.
+
+Buyer clears its additions and uses beyond this grant. An underlying pack refund alone does not cancel this order. If permission for an advertised use fails, Store Terms § 7 applies.
 
 ### 6 Refunds and downstream rights
 
-Contact hello@auxriot.com with the order number. Before first delivery Buyer may cancel for a full refund. After delivery, a change of mind does not qualify. Defective files, material misdescription, copyright removal and mandatory rights remain covered by Store Terms §§ 6-8. If a valid copyright notice blocks purchased files, Buyer may ask for a full refund immediately. If access is still blocked at the 14-business-day deadline in Store Terms § 7, AuxRiot starts the refund automatically.
+Store Terms §§ 6 through 8 control refunds, copyright blocks and reversals. Email hello@auxriot.com with the order number. A claim or temporary block alone does not end this license. Pause new uses of disputed material and notify affected partners pending review.
 
-A claim or temporary block alone does not end the license. While the claim is pending, pause new uses of the disputed material and notify affected release partners. A full refund ends this license. Stop new exploitation and promptly request removal of affected releases. An arm’s-length, irrevocable sublicense granted before notice survives only for an identified existing release or production, within rights lawfully granted, or as law requires. AuxRiot cannot guarantee removal of copies held by others. A surviving sublicense cannot be renewed or expanded. Both sides must account for accrued income and any continuing receipts from surviving uses.
+A correction or partial refund alone leaves the license in place for authorized material. A full refund ends this license, subject to the limited exception below. Stop new use and promptly request removal of affected releases.
 
-A file correction or partial price adjustment does not by itself end the license. After first delivery, no other buyer may acquire the Beat through a new sale or lease, even if Buyer is later refunded. Restoring public hosting does not automatically revive a refunded license. The same parties may agree in signed writing to restore lawful rights on agreed payment terms. Statutory remedies and claims for a warranty breach remain available, with credit for amounts already recovered.
+A sublicense is permission Buyer gives someone else. An irrevocable sublicense given to an independent party before notice survives only for the identified existing release or production, within rights lawfully granted or as required by law. It cannot be expanded or renewed. AuxRiot cannot guarantee removal of others’ copies. Account for earlier earnings and continuing receipts from surviving uses.
 
-For a material breach, either party may give written notice describing the problem and seek available remedies. Producer may terminate for a material Buyer breach that remains uncured 30 days after notice, subject to the credit correction rule in § 3. This carries no automatic refund for Buyer-caused breach. The same limits on further use and resale apply. Accrued payment, accounting and dispute obligations survive termination.
+The no-resale rule in § 2 survives a refund. Restoring access does not revive the license. The same parties may restore lawful rights by signed agreement on payment terms. Legal remedies and claims for broken promises remain available, with credit for amounts recovered.
+
+Either party may give written notice of a serious breach and seek remedies. Producer may end the license if Buyer fails to fix a serious breach within 30 days after notice, subject to § 3’s credit rule. Buyer-caused termination brings no automatic refund. The same removal, surviving permission and resale rules apply. Existing payment, accounting and dispute duties survive.
 
 ## Signing and release records
 
 ### 7 Parties and disputes
 
-Producer and Buyer are the parties to this license. Chandler Solomon, operating AuxRiot in Waxhaw, North Carolina, arranges the sale and undertakes the service and refund duties in the Store Terms. The executed order, its rights and file schedules, and this license govern the grant. A listing, later website edit or checkout summary cannot expand third-party rights or rewrite the signed deal.
+Producer and Buyer are the parties. Chandler Solomon, operating AuxRiot in Waxhaw, North Carolina, arranges the sale and handles delivery and refunds under the Store Terms. Store Terms § 10 governs notices, law and disputes between the parties.
 
-Send a contractual notice to the other party using their order contact, or ask hello@auxriot.com to forward it with the order ID. Copyright notices follow the separate site procedure.
-
-North Carolina law and applicable U.S. federal law govern. Subject to mandatory rights, the exclusive court forum is a state court of competent jurisdiction in Union County, North Carolina, or the U.S. District Court for the Western District of North Carolina where federal jurisdiction exists. Either party may use an available voluntary Copyright Claims Board process. A court may sever an unenforceable provision while enforcing the remainder to the extent lawful.
+The signed order, file and rights schedules and this license govern. No listing, summary or later edit expands third-party rights or changes the signed deal. If a court cannot enforce one part, the rest stands where lawful.
 
 ### Signatures on the order
 
-By signing the particular listing, Producer adopts the attached license and authorizes AuxRiot to fill in only the buyer identity, selected approved package and files, approved price or discounts, tax, transaction identifiers, dates and delivery status. A change to the beat, file package, price outside that authorization, rights, or license text requires renewed seller assent. Buyer signs the completed terms at checkout with the full license available to save. Each signer intends their acceptance to be an electronic signature and agrees to receive an electronic copy.
+Producer signs this listing and authorizes AuxRiot to complete only Buyer’s identity, selected approved package and files, approved price or discounts, tax, transaction identifiers, dates and delivery status.
+
+Changes to the Beat, preview, files, rights, license text or price outside that authority require a new Producer signature. Buyer signs the agreed terms at checkout. Each signer intends an electronic signature and agrees to electronic copies. Keep the agreement. A receipt or certificate proves neither copyright registration nor independent verification of ownership.
 
 | Signer | Electronic signature and record |
 | --- | --- |
 | Producer or authorized agent | {producer_signature_line} |
 | Buyer or authorized agent | {buyer_signature_line} |
 
-AuxRiot provides each party the completed agreement and a certificate or receipt. The certificate summarizes the deal. It does not establish government registration or independent verification of ownership.
-
 ### Release split sheet
 
-For a new song, Buyer obtains signed splits from new contributors and sends the release record below to Producer before commercial release. The executed listing and attached authorizations supply the existing owners’ assent to the standard split and uses. Their silence later does not delay a release already authorized. Changed percentages, new rights or new third-party contributions require the affected holders’ signatures. For example, if one producer wrote the beat and two new writers split the other half equally, enter 50%, 25% and 25% on a 100% basis. For an unchanged instrumental, keep its actual authorship and existing work identifiers and record Buyer’s separate economic participation under § 4.
+For a new song, Buyer obtains signed splits from new contributors and sends this record to Producer before commercial release. The signed listing and authorizations cover existing owners’ agreed shares and uses. Their later silence does not delay an authorized release.
+
+Changed percentages, rights or third-party contributions need affected holders’ signatures. For one original writer and two new writers sharing the other half equally, enter 50%, 25% and 25%. For an unchanged instrumental, keep the actual writers and work identifiers. Record Buyer’s economic share separately under § 4.
 
 | Release [title and order ID] | Complete one entry per writer or publisher |
 | --- | --- |

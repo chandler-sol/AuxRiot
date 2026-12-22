@@ -8,12 +8,12 @@ import { STORE_DOCS_VERSION } from '#lib/server/store.ts';
 import { merchantInfo } from '#lib/server/merchant.ts';
 import { partyLine } from '#lib/server/acceptances.ts';
 import { parseRights, rightsText } from '#lib/signing.ts';
-import { fileLine } from '#lib/license.ts';
+import { fileLine, previewLine } from '#lib/license.ts';
 import doc from '#lib/legal/store-license.md?raw';
 
 /**
  * Checkout for one beat: the order, the license (key points + the full text filled in
- * live), then the v5 signature and Stripe. Anything not buyable goes back to the beat page.
+ * live), then the signature and Stripe. Anything not buyable goes back to the beat page.
  */
 export const load: PageServerLoad = async ({ params, locals, url, request }) => {
 	if (!locals.user) redirect(303, `/login?next=${encodeURIComponent(url.pathname + url.search)}`);
@@ -24,13 +24,13 @@ export const load: PageServerLoad = async ({ params, locals, url, request }) => 
 	if (item.buy !== 'buy') redirect(303, `/store/${params.id}`);
 	const legal = await env.DB.prepare('SELECT legal_name FROM users WHERE id = ?').bind(locals.user.id).first<{ legal_name: string | null }>();
 	const l = await env.DB.prepare(
-		`SELECT entry_id, preview_key, producer_signature, producer_signed_at, producer_capacity, producer_entity, producer_credit, producer_acceptance_id, listing_version,
+		`SELECT entry_id, preview_key, preview_mode, COALESCE(preview_duration_ms, (SELECT duration_ms FROM entries e WHERE e.id = listings.entry_id)) AS preview_ms, producer_signature, producer_signed_at, producer_capacity, producer_entity, producer_credit, producer_acceptance_id, listing_version,
 		        rights_schedule, file_name, file_size, file_format, tagged, stems_name
 		 FROM listings WHERE id = ?`
 	)
 		.bind(params.id)
 		.first<{
-			entry_id: string | null; preview_key: string | null; producer_signature: string | null; producer_signed_at: number | null; producer_capacity: string | null; producer_entity: string | null;
+			entry_id: string | null; preview_key: string | null; preview_mode: string | null; preview_ms: number | null; producer_signature: string | null; producer_signed_at: number | null; producer_capacity: string | null; producer_entity: string | null;
 			producer_credit: string | null; producer_acceptance_id: string | null; listing_version: number; rights_schedule: string | null;
 			file_name: string | null; file_size: number | null; file_format: string | null; tagged: number; stems_name: string | null;
 		}>();
@@ -42,6 +42,8 @@ export const load: PageServerLoad = async ({ params, locals, url, request }) => 
 		stems: url.searchParams.get('stems') === '1' && item.hasStems,
 		legalName: legal?.legal_name ?? '',
 		merchant,
+		fullPreview: !l.entry_id && l.preview_mode === 'full',
+		sharedSounds: parseRights(l.rights_schedule)?.shared ?? null,
 		outsideUS: !!country && country !== 'US' && country !== 'XX',
 		license: {
 			doc,
@@ -56,7 +58,7 @@ export const load: PageServerLoad = async ({ params, locals, url, request }) => 
 			rights: rightsText(parseRights(l.rights_schedule)),
 			file: fileLine(l.file_name, l.file_format, !!l.tagged, l.file_size),
 			stemsFile: l.stems_name,
-			previewId: l.entry_id ? `entry ${l.entry_id}` : `preview ${l.preview_key}`
+			previewId: previewLine({ entryId: l.entry_id, previewKey: l.preview_key, mode: l.preview_mode, durationMs: l.preview_ms })
 		}
 	};
 };
@@ -73,6 +75,8 @@ export const actions: Actions = {
 			capacity: forEntity ? String(f.get('capacity') ?? '') : 'self',
 			agreed: f.get('agree') === 'on',
 			recordsConsent: f.get('records') === 'on',
+			usConfirmed: f.get('us') === 'on',
+			fullPreviewAck: f.get('full_preview') === 'on',
 			country: (request as Request & { cf?: { country?: string } }).cf?.country ?? null,
 			request,
 			origin: url.origin,

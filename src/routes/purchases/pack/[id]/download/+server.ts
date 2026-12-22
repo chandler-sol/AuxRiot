@@ -10,7 +10,7 @@ export const GET: RequestHandler = async ({ params, locals, url, request }) => {
 		.bind(params.id, locals.user.id).first<{ status: string; zip_key: string; title: string; blocked_at: number | null }>();
 	if (!o) error(404);
 	if (o.status !== 'paid') error(403, 'This order is not paid, or it was refunded.');
-	if (o.blocked_at) error(451, 'This pack is temporarily unavailable because of a copyright notice. Email hello@auxriot.com for a refund.');
+	if (o.blocked_at) error(451, 'This pack is temporarily unavailable because of a copyright notice. See your purchases page for your options.');
 	const obj = await env.AUDIO.get(o.zip_key);
 	if (!obj) error(404, 'File not found. Email hello@auxriot.com with your order number.');
 	if (request.method === 'GET') {

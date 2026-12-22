@@ -2,7 +2,9 @@ import { newId } from './util.ts';
 import { MAX_FILE_BYTES, MAX_STEMS_BYTES } from '../store.ts';
 
 /** Bump when the store documents change; acceptances record which version was agreed to. */
-export const STORE_DOCS_VERSION = '2026-11-27-v5';
+export const STORE_DOCS_VERSION = '2026-12-22-v6';
+/** v5 orders render from the archived v5 text. */
+export const LICENSE_V5 = '2026-11-27-v5';
 /** Orders signed before v5 keep rendering with the license they signed. */
 export const LICENSE_V1 = '2026-11-13-draft';
 

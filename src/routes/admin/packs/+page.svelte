@@ -35,7 +35,7 @@
 	{#each data.packs as p (p.id)}
 		<li>
 			<a class="display" href="/packs/{p.id}">{p.title}</a>
-			<p class="mono small muted">@{p.username} · {p.status}{p.blocked_at ? ' · downloads blocked' : ''} · {p.price_cents === null ? 'no price' : p.price_cents ? money(p.price_cents) : 'free'} · {p.zip_size ? formatSize(p.zip_size) : 'no ZIP'} · {p.copies} copies · {p.downloads} downloads</p>
+			<p class="mono small muted">@{p.username} · {p.status}{p.blocked_at ? ` · downloads blocked, refunds ${p.blockDeadline ?? 'by hand'}` : ''} · {p.price_cents === null ? 'no price' : p.price_cents ? money(p.price_cents) : 'free'} · {p.zip_size ? formatSize(p.zip_size) : 'no ZIP'} · {p.copies} copies · {p.downloads} downloads</p>
 			{#if acting === p.id}
 				<form method="POST" action="?/moderate" class="row" use:enhance={() => async ({ update }) => { await update(); acting = null; }}>
 					<input type="hidden" name="id" value={p.id} /><input name="note" placeholder="Reason (mod log)" />

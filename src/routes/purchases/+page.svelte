@@ -109,11 +109,18 @@
 					<p class="small muted">Refunded in full. Downloads are closed and the license has ended.</p>
 				{:else}
 					<div class="acts">
-						{#if o.blocked_at}<p class="small wait">Temporarily unavailable because of a copyright notice. Email hello@auxriot.com for a refund.</p>
+						{#if o.blocked_at}
+							<p class="small"><strong>Temporarily unavailable</strong> because of a copyright notice.{#if o.amount_cents} Take a full refund now, or wait.{#if o.blockDeadline} If it's still blocked on <strong>{o.blockDeadline}</strong>, we start your full refund automatically.{/if}{/if}</p>
+							{#if o.amount_cents}
+								<form method="POST" action="?/packBlockRefund" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
+									<input type="hidden" name="order_id" value={o.id} />
+									<button class="btn primary" disabled={busy}>{busy ? 'Starting…' : 'Refund me now'}</button>
+								</form>
+							{/if}
 						{:else}<a class="btn primary" href="/purchases/pack/{o.id}/download" data-sveltekit-reload>Download pack (ZIP)</a>{/if}
 						<a class="btn" href="/purchases/pack/{o.id}/license" target="_blank">License</a>
 					</div>
-					{#if o.amount_cents && !o.first_download_at}
+					{#if o.amount_cents && !o.first_download_at && !o.blocked_at}
 						{#if confirmCancel === o.id}
 							<form method="POST" action="?/cancelPack" class="acts" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; confirmCancel = null; }; }}>
 								<input type="hidden" name="order_id" value={o.id} />

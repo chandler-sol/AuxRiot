@@ -41,13 +41,15 @@ test('store: buy box, paid order, downloads, license, SOLD', async ({ browser, b
 		await co.locator('input[name=agree]').check();
 		await expect(pay).toBeDisabled(); // and consent to electronic records, separately
 		await co.locator('input[name=records]').check();
+		await expect(pay).toBeDisabled(); // and confirm the US
+		await co.locator('input[name=us]').check();
 		await expect(pay).toBeEnabled();
 		await expect(pay).toHaveText(/^Sign and pay \$/);
 		await expect(co.locator('.agree').first()).toContainText(/I am 18 or older, have authority to sign/);
 		await expect(co.locator('.facts')).toContainText(/statement/i);
 		await co.locator('details.full summary').click();
 		await expect(co.locator('.doc')).toContainText('Robo Tester (signing as self)');
-		await expect(co.locator('.doc')).toContainText('Version 5');
+		await expect(co.locator('.doc')).toContainText('Version 6');
 		await expect(co.locator('.doc')).not.toContainText(/\{\w+\}/);
 		// Signing for a company puts the entity on the license.
 		await co.locator('input[name=signing_as][value=entity]').check();
@@ -91,6 +93,8 @@ test('store: buy box, paid order, downloads, license, SOLD', async ({ browser, b
 	await eventually(`SELECT 1 FROM orders WHERE id = '${order}' AND delivered_at IS NOT NULL`, 1);
 	await eventually(`SELECT 1 FROM listings WHERE id = '${l.id}' AND sold_at IS NOT NULL`, 1);
 	await admin.page.goto(`/purchases/${order}/license`);
+	// Signed under v5, so it still shows the v5 text after the v6 update.
+	await expect(admin.page.locator('main')).toContainText('Version 5 · November 27, 2026');
 	const html = await admin.page.locator('.legal').innerHTML();
 	expect(html).toContain('&lt;b&gt;Buyer&lt;/b&gt;'); // names are escaped, never rendered as HTML
 	expect(html).toContain(order.toUpperCase());

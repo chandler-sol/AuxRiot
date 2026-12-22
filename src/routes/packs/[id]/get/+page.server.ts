@@ -26,7 +26,7 @@ export const actions: Actions = {
 		if (!locals.user) redirect(303, '/login');
 		const f = await request.formData();
 		const r = await startPackCheckout(getEnv(), locals.user, params.id, {
-			legalName: String(f.get('legal_name') ?? ''), agreed: f.get('agree') === 'on', records: f.get('records') === 'on', origin: url.origin, country: request.headers.get('cf-ipcountry'), request
+			legalName: String(f.get('legal_name') ?? ''), agreed: f.get('agree') === 'on', records: f.get('records') === 'on', usConfirmed: f.get('us') === 'on', origin: url.origin, country: request.headers.get('cf-ipcountry'), request
 		});
 		if ('error' in r) return fail(400, { error: r.error });
 		redirect(303, r.url, { external: true });

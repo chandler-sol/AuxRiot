@@ -3,7 +3,7 @@
 	import { untrack } from 'svelte';
 	import LegalDoc from '#lib/components/LegalDoc.svelte';
 	import { fillPackLicense, packBuyerStatement } from '#lib/packs.ts';
-	import { RECORDS_CONSENT } from '#lib/signing.ts';
+	import { RECORDS_CONSENT, US_CONFIRM } from '#lib/signing.ts';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 	const p = $derived(data.pack);
@@ -11,6 +11,7 @@
 	let name = $state(untrack(() => data.legalName));
 	let agree = $state(false);
 	let records = $state(false);
+	let us = $state(false);
 	let busy = $state(false);
 	const preview = $derived(fillPackLicense(data.license.doc, {
 		seller: data.license.seller, sellerCredit: p.creditName, creditRequired: p.creditRequired, buyer: name.trim() || null, title: p.title, packId: p.id, version: data.license.version,
@@ -35,15 +36,16 @@
 		<li>Use the sounds in your own music, commercial releases included. No royalties.</li>
 		<li>Non-exclusive: other people can use the same sounds. Don't resell or share them as sounds.</li>
 		<li>{p.creditRequired ? `Credit “${p.creditName}” on releases that use them.` : 'No credit needed.'}</li>
-		{#if total}<li>Full refund until you start the download. After that, only for files that are broken, missing or not as described.</li>{/if}
+		{#if total}<li>Full refund until you start the download. After that, only if the download fails, the files are broken, missing or not as described, or the rights aren't there.</li>{/if}
 	</ul>
 	<div><label for="legal">Your full legal name</label><input id="legal" name="legal_name" type="text" maxlength="100" required autocomplete="name" bind:value={name} /></div>
 	<details><summary class="mono small">Read the full license (with your details) ▾</summary><div class="doc"><LegalDoc source={preview} /></div></details>
 	<label class="agree"><input type="checkbox" name="agree" bind:checked={agree} /><span>{packBuyerStatement(p.title, total)} (<a href="/store/terms" target="_blank">Store Terms</a>)</span></label>
 	<label class="agree"><input type="checkbox" name="records" bind:checked={records} /><span>{RECORDS_CONSENT}</span></label>
+	{#if total}<label class="agree"><input type="checkbox" name="us" bind:checked={us} /><span>{US_CONFIRM}</span></label>{/if}
 	{#if total}<p class="small muted">Card payment: {data.merchant.name}. On your statement: {data.merchant.descriptor}.</p>{/if}
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
-	<button class="primary pay" disabled={busy || !agree || !records || name.trim().length < 3 || data.outsideUS}>{busy ? 'One moment…' : total ? `Agree and pay ${total}` : 'Agree and get the pack'}</button>
+	<button class="primary pay" disabled={busy || !agree || !records || (!!total && !us) || name.trim().length < 3 || data.outsideUS}>{busy ? 'One moment…' : total ? `Agree and pay ${total}` : 'Agree and get the pack'}</button>
 </form>
 
 <style>

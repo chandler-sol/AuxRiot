@@ -20,8 +20,8 @@ export function guardSeed(env: Env, locals: App.Locals) {
 	return locals.user;
 }
 
-/** A plausible v5 rights schedule for test beats. */
-const TEST_RIGHTS = JSON.stringify({ writers: 'Sole writer and producer, 100%. No publisher.', samples: 'none', ai: 'none', voice: 'none', restrictions: 'none' });
+/** A plausible rights schedule for test beats. */
+const TEST_RIGHTS = JSON.stringify({ writers: 'Sole writer and producer, 100%. No publisher.', samples: 'none', shared: 'none', ai: 'none', voice: 'none', restrictions: 'none' });
 
 // ---------------------------------------------------------------------------
 // Fake producers

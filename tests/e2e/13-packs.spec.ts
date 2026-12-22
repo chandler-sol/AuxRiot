@@ -107,6 +107,8 @@ test('packs: build, list, sell to many, refund rules, free-pack unlock', async (
 		await p.page.locator('#legal').fill(name);
 		await p.page.locator('input[name=agree]').check();
 		await p.page.locator('input[name=records]').check();
+		await expect(p.page.locator('button.pay')).toBeDisabled();
+		await p.page.locator('input[name=us]').check();
 		await p.page.locator('button.pay').click();
 		await expect(p.page.locator('.error')).toContainText(/checkout couldn't start/i); // the robot stops at Stripe
 		const o = one<{ id: string; amount_cents: number; seller_net_cents: number; platform_fee_cents: number }>(`SELECT * FROM pack_orders WHERE pack_id = '${id}' AND buyer_id = '${p.id}' ORDER BY created_at DESC`);
@@ -163,6 +165,7 @@ test('packs: build, list, sell to many, refund rules, free-pack unlock', async (
 	await b3.page.locator('#legal').fill('Free Rider');
 	await b3.page.locator('input[name=agree]').check();
 	await b3.page.locator('input[name=records]').check();
+	await expect(b3.page.locator('input[name=us]')).toHaveCount(0); // free: no US rule
 	await b3.page.locator('button.pay').click();
 	await expect(b3.page).toHaveURL(/\/purchases\?pack=/);
 	await expect(b3.page.locator('.pack-order', { hasText: title })).toContainText('Free');
@@ -197,4 +200,49 @@ test('admin controls: open packs, free special, copyright block, refund', async 
 	expect((await b.page.request.get(`/purchases/pack/${oid}/download`)).status()).toBe(451);
 	expect((await action(page, '/admin/packs', 'refund', { id: oid, reason: 'copyright', fault: 'ordinary' })).type).toBe('success');
 	expect(one(`SELECT status, refund_reason FROM pack_orders WHERE id = '${oid}'`)).toEqual({ status: 'refunded', refund_reason: 'copyright' });
+});
+
+test('a copyright-blocked pack: refund on request, automatic refund at the deadline, restore', async ({ browser, baseURL }) => {
+	const a = await signup(browser, 'pf', { admin: true });
+	const buyers = [await signup(browser, 'pg'), await signup(browser, 'ph'), await signup(browser, 'pi')];
+	const pid = `pk${uid()}`;
+	sql(`INSERT INTO packs (id, seller_id, status, kind, title, price_cents, created_at, updated_at) VALUES ('${pid}', '${a.id}', 'listed', 'loops', 'Blocked ${pid}', 1000, 1, ${Date.now()})`);
+	const ids = buyers.map((b, i) => {
+		const id = `po${i}${uid()}`;
+		// The third copy was free. All were downloaded: a block refund doesn't care.
+		sql(`INSERT INTO pack_orders (id, pack_id, buyer_id, seller_id, status, amount_cents, platform_fee_cents, processing_fee_cents, seller_net_cents, title, zip_key, zip_name, pack_version, license_version, credit_required, credit_name, seller_legal_name, buyer_legal_name, stripe_payment_intent, created_at, paid_at, first_download_at)
+		     VALUES ('${id}', '${pid}', '${b.id}', '${a.id}', 'paid', ${i === 2 ? 0 : 1000}, 200, 59, 741, 'Blocked ${pid}', 'store/packs/none.zip', 'x.zip', 1, '2026-12-21-p1', 0, 'x', 'A', 'B', 'pi_${id}', 1, 1, 1)`);
+		return id;
+	});
+	const order = (id: string) => one<{ status: string; refund_reason: string | null; refund_fault: string | null }>(`SELECT status, refund_reason, refund_fault FROM pack_orders WHERE id = '${id}'`);
+	const refunded = { status: 'refunded', refund_reason: 'copyright_block', refund_fault: 'auxriot' };
+	const cron = () => fetch(`${baseURL}/cdn-cgi/local/scheduled`);
+
+	expect((await action(buyers[0].page, '/purchases', 'packBlockRefund', { order_id: ids[0] })).type).toBe('failure'); // not blocked yet
+	expect((await action(a.page, '/admin/packs', 'moderate', { id: pid, what: 'block', note: 'DMCA' })).type).toBe('success');
+	const deadline = one<{ block_deadline: number }>(`SELECT block_deadline FROM packs WHERE id = '${pid}'`).block_deadline;
+	expect(deadline).toBeGreaterThan(Date.now() + 17 * 86_400_000); // 14 business days
+	expect((await action(a.page, '/admin/packs', 'moderate', { id: pid, what: 'block', note: 'again' })).type).toBe('failure'); // can't move the deadline
+	expect(one<{ n: number }>(`SELECT COUNT(*) AS n FROM notifications WHERE user_id = '${buyers[1].id}' AND text LIKE '%blocked by a copyright notice%'`).n).toBe(1);
+
+	// On request, by the buyer only.
+	expect((await action(buyers[1].page, '/purchases', 'packBlockRefund', { order_id: ids[0] })).type).toBe('failure');
+	await buyers[0].page.goto('/purchases');
+	await buyers[0].page.getByRole('button', { name: 'Refund me now' }).click();
+	await expect(buyers[0].page.locator('.pack-order')).toContainText('Refunded in full');
+	expect(order(ids[0])).toEqual(refunded);
+
+	// Not a minute early; then automatic. The free copy has nothing to refund.
+	expect((await cron()).ok).toBe(true);
+	expect(order(ids[1]).status).toBe('paid');
+	sql(`UPDATE packs SET block_deadline = ${Date.now() - 1000} WHERE id = '${pid}'`);
+	expect((await cron()).ok).toBe(true);
+	await expect.poll(() => order(ids[1])).toEqual(refunded);
+	expect(order(ids[2]).status).toBe('paid');
+
+	// Restored: the remaining copy works again, and its license shows the version it was made under.
+	expect((await action(a.page, '/admin/packs', 'moderate', { id: pid, what: 'restore' })).type).toBe('success');
+	expect(one(`SELECT status, blocked_at, block_deadline FROM packs WHERE id = '${pid}'`)).toEqual({ status: 'unlisted', blocked_at: null, block_deadline: null });
+	expect((await buyers[2].page.goto(`/purchases/pack/${ids[2]}/license`))!.status()).toBe(200);
+	await expect(buyers[2].page.locator('main')).not.toContainText('Version 6');
 });
