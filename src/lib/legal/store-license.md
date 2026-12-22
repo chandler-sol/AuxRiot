@@ -2,7 +2,7 @@
 
 *Agreement between the producer and buyer • Transaction record*
 
-Version 6 · Draft
+Version 6 · Effective December 22, 2026
 
 ### 1 This sale
 

@@ -2,7 +2,7 @@
 
 *For buyers and sellers • Exclusive beats and non-exclusive sound packs*
 
-Version 6 · Draft
+Version 6 · Effective December 22, 2026
 
 ### 1 Using the store
 

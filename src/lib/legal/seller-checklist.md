@@ -1,6 +1,6 @@
 # AuxRiot Seller Agreement Checklist
 
-Version 6 · Draft
+Version 6 · Effective December 22, 2026
 
 *Step one • Enable selling on this account*
 
