@@ -4,6 +4,7 @@
  * no holds, no SOLD and no exclusivity. Orders are only fulfilled from the signed webhook;
  * free packs are fulfilled right away.
  */
+import { splitTags } from '#lib/genres.ts';
 import { newId } from './util.ts';
 import { stripeV1, checkoutLive } from './stripe.ts';
 import { storeSettings } from './store.ts';
@@ -28,14 +29,14 @@ export const packsOpen = async (db: D1Database) => (await getNumberSetting(db, P
 export const canUsePacks = async (db: D1Database, user: SessionUser | null) => !!user?.isAdmin || (await packsOpen(db));
 
 export type PackRow = {
-	id: string; seller_id: string; status: string; kind: string; title: string; description: string; contents: string; genre: string | null; price_cents: number | null;
+	id: string; seller_id: string; status: string; kind: string; title: string; description: string; contents: string; genre: string | null; subgenres: string; price_cents: number | null;
 	credit_required: number; credit_name: string | null; cover_key: string | null; demo_key: string | null; demo_peaks: string | null; demo_duration_ms: number | null;
 	zip_key: string | null; zip_name: string | null; zip_size: number | null; version: number; license_version: string | null; signature: string | null; signed_at: number | null;
 	acceptance_id: string | null; blocked_at: number | null; block_deadline: number | null; created_at: number; updated_at: number;
 };
 type Audio = { src: string; peaks: number[]; durationMs: number };
 export type PackItem = {
-	id: string; title: string; kind: string; genre: string | null; priceCents: number; cover: string | null; demo: Audio | null; zipSize: number | null;
+	id: string; title: string; kind: string; genre: string | null; subgenres: string[]; priceCents: number; cover: string | null; demo: Audio | null; zipSize: number | null;
 	creditRequired: boolean; creditName: string; status: string; seller: { id: string; username: string; avatarKey: string | null; color: string | null }; buyable: boolean;
 };
 type JoinedRow = PackRow & { username: string; avatar_key: string | null; color: string | null; payouts_enabled: number };
@@ -45,7 +46,7 @@ export const PACK_VISIBLE = `p.status = 'listed' AND u.suspended_at IS NULL AND 
 const audio = (key: string | null, peaks: string | null, ms: number | null): Audio | null => (key ? { src: `/audio/${key}`, peaks: JSON.parse(peaks ?? '[]') as number[], durationMs: ms ?? 0 } : null);
 
 export const toPack = (r: JoinedRow, live: boolean): PackItem => ({
-	id: r.id, title: r.title, kind: r.kind, genre: r.genre, priceCents: r.price_cents ?? 0, cover: r.cover_key ? `/${r.cover_key}` : null,
+	id: r.id, title: r.title, kind: r.kind, genre: r.genre, subgenres: splitTags(r.subgenres), priceCents: r.price_cents ?? 0, cover: r.cover_key ? `/${r.cover_key}` : null,
 	demo: audio(r.demo_key, r.demo_peaks, r.demo_duration_ms), zipSize: r.zip_size, creditRequired: !!r.credit_required, creditName: r.credit_name ?? r.username, status: r.status,
 	seller: { id: r.seller_id, username: r.username, avatarKey: r.avatar_key, color: r.color },
 	buyable: r.status === 'listed' && r.license_version === PACK_LICENSE_VERSION && !!r.payouts_enabled && (r.price_cents === 0 || live)

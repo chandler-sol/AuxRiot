@@ -3,7 +3,7 @@ import { PROCESSING } from './store.ts';
 
 export const SERVICE_TERMS_VERSION = '2026-12-22-s1';
 export const MIN_SERVICE_CENTS = 2000;
-export const MAX_SERVICE_CENTS = 1_000_000;
+export const MAX_SERVICE_CENTS = 50_000; // low for launch: we carry the dispute losses
 export const QUOTE_DAYS = 7;
 export const REVIEW_DAYS = 14;
 export const GRACE_DAYS = 7;

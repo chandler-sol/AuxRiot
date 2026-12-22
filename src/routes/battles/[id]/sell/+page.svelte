@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import StoreFileUpload from '#lib/components/StoreFileUpload.svelte';
 	import SellerAgreement from '#lib/components/SellerAgreement.svelte';
+	import GenrePicker from '#lib/components/GenrePicker.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import { money, money2, splitSale } from '#lib/store.ts';
 	import type { PageProps } from './$types';
@@ -142,14 +143,8 @@
 						{#each data.options.keys as k (k)}<option value={k}>{k}</option>{/each}
 					</select>
 				</div>
-				<div>
-					<label for="genre">Genre</label>
-					<select id="genre" name="genre" value={l.genre ?? ''}>
-						<option value="">—</option>
-						{#each data.options.genres as g (g)}<option value={g}>{g}</option>{/each}
-					</select>
-				</div>
 			</div>
+			<GenrePicker genre={l.genre} subgenres={l.subgenres} />
 			<fieldset>
 				<legend class="mono">Mood (up to 3)</legend>
 				<div class="moods">

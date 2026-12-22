@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import PackCard from '#lib/components/PackCard.svelte';
+	import SellerMatches from '#lib/components/SellerMatches.svelte';
 	import { PACK_KINDS } from '#lib/packs.ts';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
@@ -9,6 +10,7 @@
 		const form = (e.currentTarget as HTMLElement).closest('form') as HTMLFormElement;
 		const p = new URLSearchParams();
 		for (const [k, v] of new FormData(form)) if (v && !(k === 'sort' && v === 'newest')) p.set(k, String(v));
+		if ((e.target as HTMLElement).getAttribute('name') === 'genre') p.delete('sub'); // the old genre's subgenre
 		goto(`/packs${p.size ? `?${p}` : ''}`, { reset: false });
 	}
 </script>
@@ -34,10 +36,12 @@
 	<input name="q" type="search" placeholder="Search packs or producers" value={f.q} onchange={nav} />
 	<select name="kind" value={f.kind} onchange={nav} aria-label="Type"><option value="">All packs</option>{#each PACK_KINDS as k (k.key)}<option value={k.key}>{k.label}</option>{/each}</select>
 	<select name="genre" value={f.genre} onchange={nav} aria-label="Genre"><option value="">Any genre</option>{#each data.genres as g (g)}<option value={g}>{g}</option>{/each}</select>
+	{#if data.subs.length}<select name="sub" value={f.sub} onchange={nav} aria-label="Subgenre"><option value="">All {f.genre}</option>{#each data.subs as s (s)}<option value={s}>{s}</option>{/each}</select>{/if}
 	<select name="sort" value={f.sort} onchange={nav} aria-label="Sort"><option value="newest">Newest</option><option value="price_low">Price: low to high</option><option value="price_high">Price: high to low</option></select>
 	<label class="check"><input type="checkbox" name="free" value="1" checked={f.free} onchange={nav} /> Free only</label>
 </form>
 
+<SellerMatches sellers={data.found} noun="pack" />
 {#if data.packs.length}
 	<ul class="grid">{#each data.packs as pack (pack.id)}<li><PackCard {pack} /></li>{/each}</ul>
 {:else}

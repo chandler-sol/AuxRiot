@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { genreLine } from '#lib/genres.ts';
 	import { enhance } from '$app/forms';
 	import Player from '#lib/components/Player.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -12,7 +13,7 @@
 	const b = $derived(data.battle);
 	let stems = $state(false);
 	const details = $derived(
-		[it.bpm ? `${it.bpm} BPM` : null, it.musicKey, it.genre, it.moods.length ? it.moods.join(' / ') : null, `${it.format?.toUpperCase() ?? 'MP3'}${it.tagged ? ' · tagged' : ''}`].filter(Boolean).join(' · ')
+		[it.bpm ? `${it.bpm} BPM` : null, it.musicKey, genreLine(it.genre, it.subgenres), it.moods.length ? it.moods.join(' / ') : null, `${it.format?.toUpperCase() ?? 'MP3'}${it.tagged ? ' · tagged' : ''}`].filter(Boolean).join(' · ')
 	);
 	const STATUS: Record<string, string> = $derived({
 		after: 'Buying opens when the battle ends.',

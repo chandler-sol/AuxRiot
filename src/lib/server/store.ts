@@ -35,6 +35,7 @@ export type ListingRow = {
 	music_key: string | null;
 	genre: string | null;
 	moods: string;
+	subgenres: string;
 	file_key: string | null;
 	file_name: string | null;
 	file_size: number | null;

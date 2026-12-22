@@ -5,7 +5,7 @@ export const MAX_FILE_BYTES = 400 * 1024 * 1024; // full-length WAV/MP3
 export const MAX_STEMS_BYTES = 4 * 1024 * 1024 * 1024; // stems zip
 export const PART_BYTES = 50 * 1024 * 1024; // upload chunk (Workers cap request bodies at 100 MB)
 
-export const GENRES = ['Trap', 'Drill', 'Boom Bap', 'R&B', 'Lo-fi', 'Pop', 'Afrobeats', 'Reggaeton', 'House', 'Dancehall', 'Rock', 'Experimental', 'Other'];
+export { GENRES } from './genres.ts';
 export const MOODS = ['Dark', 'Hype', 'Chill', 'Sad', 'Happy', 'Aggressive', 'Romantic', 'Epic', 'Smooth', 'Bouncy', 'Eerie', 'Soulful'];
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const KEYS = NOTES.flatMap((n) => [`${n} major`, `${n} minor`]);

@@ -2,6 +2,8 @@
 	import { goto } from '$app/navigation';
 	import StoreCard from '#lib/components/StoreCard.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import SellerMatches from '#lib/components/SellerMatches.svelte';
+	import { page } from '$app/state';
 	import { money } from '#lib/store.ts';
 	import type { PageProps } from './$types';
 
@@ -13,9 +15,28 @@
 		const form = (e.currentTarget as HTMLElement).closest('form') as HTMLFormElement;
 		const p = new URLSearchParams();
 		for (const [k, v] of new FormData(form)) if (v && !(k === 'sort' && v === 'newest')) p.set(k, String(v));
+		if ((e.target as HTMLElement).getAttribute('name') === 'genre') p.delete('sub'); // the old genre's subgenre
 		goto(`/store${p.size ? `?${p}` : ''}`, { reset: false });
 	}
-	const active = $derived([f.type, f.genre, f.key, f.bpmMin, f.bpmMax, f.maxPrice, f.stemsOnly].filter(Boolean).length);
+	const active = $derived([f.type, f.genre, f.sub, f.mood, f.key, f.bpmMin, f.bpmMax, f.maxPrice, f.stemsOnly].filter(Boolean).length);
+	const TEMPOS = [
+		{ label: 'Under 90', min: 0, max: 89 },
+		{ label: '90–120', min: 90, max: 120 },
+		{ label: '120–140', min: 120, max: 140 },
+		{ label: '140+', min: 140, max: 0 }
+	];
+	const tempoOn = (t: (typeof TEMPOS)[number]) => f.bpmMin === t.min && f.bpmMax === t.max;
+	/** Keeps the other filters; tapping the active tempo clears it. */
+	function tempoHref(t: (typeof TEMPOS)[number]) {
+		const p = new URLSearchParams(page.url.search);
+		p.delete('bpm_min');
+		p.delete('bpm_max');
+		if (!tempoOn(t)) {
+			if (t.min) p.set('bpm_min', String(t.min));
+			if (t.max) p.set('bpm_max', String(t.max));
+		}
+		return `/store${p.size ? `?${p}` : ''}`;
+	}
 </script>
 
 <svelte:head><title>Beat store · AuxRiot</title></svelte:head>
@@ -60,10 +81,24 @@
 					<label class="seg" class:on={f.type === v}><input type="radio" name="type" value={v} checked={f.type === v} onchange={nav} />{label}</label>
 				{/each}
 			</div>
+			<div class="type" role="group" aria-label="Tempo">
+				<span class="mono small muted tl">BPM</span>
+				{#each TEMPOS as t (t.label)}<a class="seg" class:on={tempoOn(t)} href={tempoHref(t)} data-sveltekit-noscroll aria-current={tempoOn(t) ? 'true' : undefined}>{t.label}</a>{/each}
+			</div>
 			<div class="more" class:open={showFilters || active > 0}>
 				<select name="genre" value={f.genre} onchange={nav} aria-label="Genre">
 					<option value="">Any genre</option>
 					{#each data.options.genres as g (g)}<option value={g}>{g}</option>{/each}
+				</select>
+				{#if data.options.subs.length}
+					<select name="sub" value={f.sub} onchange={nav} aria-label="Subgenre">
+						<option value="">All {f.genre}</option>
+						{#each data.options.subs as s (s)}<option value={s}>{s}</option>{/each}
+					</select>
+				{/if}
+				<select name="mood" value={f.mood} onchange={nav} aria-label="Mood">
+					<option value="">Any mood</option>
+					{#each data.options.moods as m (m)}<option value={m}>{m}</option>{/each}
 				</select>
 				<select name="key" value={f.key} onchange={nav} aria-label="Key">
 					<option value="">Any key</option>
@@ -76,6 +111,7 @@
 			</div>
 		</form>
 
+		<SellerMatches sellers={data.found} noun="beat" />
 		{#if data.items.length}
 			<ul class="grid">
 				{#each data.items as item (item.id)}<li><StoreCard {item} /></li>{/each}
@@ -121,6 +157,8 @@
 	.filters { display: grid; gap: 8px; margin-bottom: 14px; }
 	.type { display: flex; gap: 6px; flex-wrap: wrap; }
 	.seg { font-family: var(--mono); font-size: 0.72rem; padding: 7px 12px; border: 1.5px solid var(--line-2); border-radius: 999px; color: var(--dim); cursor: pointer; }
+	a.seg { text-decoration: none; }
+	.tl { align-self: center; }
 	.seg.on { border-color: var(--pink); color: var(--paper); }
 	.seg input { position: absolute; opacity: 0; pointer-events: none; }
 	.seg:focus-within { outline: 2px solid var(--pink); outline-offset: 2px; }

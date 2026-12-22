@@ -10,6 +10,7 @@ import { saveOtVote, saveRoundVote, submitOvertime } from './multibeat.ts';
 import { STORE_DOCS_VERSION } from './store.ts';
 import { PALETTE, creatorColor, challengerColor } from '#lib/colors.ts';
 import { FORMATS, OT_VOTE_HOURS, type Rounds } from '#lib/battleformat.ts';
+import { SUBGENRES } from '#lib/genres.ts';
 import { GENRES, KEYS, MOODS } from '#lib/store.ts';
 import { SERVICE_CATEGORIES, MAX_SERVICES, type ServiceCategory } from '#lib/services.ts';
 
@@ -289,20 +290,21 @@ export async function listTestBeats(db: D1Database, battleId?: string, bucket?: 
 				await bucket.put(fileKey, await obj.arrayBuffer(), { httpMetadata: { contentType: 'audio/mpeg' } });
 			}
 		}
+		const genre = pick(GENRES);
 		const price = int(4, 16) * 500;
 		const stems = Math.random() < 0.4 ? price + int(2, 6) * 500 : null;
 		const name = await db.prepare('SELECT legal_name FROM users WHERE id = ?').bind(r.user_id).first<{ legal_name: string }>();
 		await db.batch([
 			db.prepare('UPDATE users SET seller_agreed_at = COALESCE(seller_agreed_at, ?), seller_agreement_version = ? WHERE id = ?').bind(now, STORE_DOCS_VERSION, r.user_id),
 			db.prepare(
-				`INSERT INTO listings (id, battle_id, entry_id, seller_id, status, price_cents, stems_price_cents, bpm, music_key, genre, moods,
+				`INSERT INTO listings (id, battle_id, entry_id, seller_id, status, price_cents, stems_price_cents, bpm, music_key, genre, subgenres, moods,
 				   file_key, file_name, file_size, file_format, tagged, stems_key, stems_name, stems_size, attested_at,
 				   sample_disclosure, producer_signature, producer_signed_at, license_version, created_at, updated_at,
 				   producer_credit, producer_capacity, rights_schedule, listing_version)
-				 VALUES (?, ?, ?, ?, 'listed', ?, ?, ?, ?, ?, ?, ?, 'beat.mp3', 0, 'mp3', 0, ?, ?, ?, ?, 'none', ?, ?, ?, ?, ?,
+				 VALUES (?, ?, ?, ?, 'listed', ?, ?, ?, ?, ?, ?, ?, ?, 'beat.mp3', 0, 'mp3', 0, ?, ?, ?, ?, 'none', ?, ?, ?, ?, ?,
 				   (SELECT username FROM users WHERE id = ?), 'self', ?, 1)`
 			).bind(
-				id, r.battle_id, r.entry_id, r.user_id, price, stems, int(70, 160), pick(KEYS), pick(GENRES),
+				id, r.battle_id, r.entry_id, r.user_id, price, stems, int(70, 160), pick(KEYS), genre, SUBGENRES[genre].length ? pick(SUBGENRES[genre]) : '',
 				[pick(MOODS), pick(MOODS)].filter((m, i, a) => a.indexOf(m) === i).join(','),
 				fileKey, stems ? fileKey : null, stems ? 'stems.zip' : null, stems ? 0 : null, now,
 				name?.legal_name ?? 'Test Producer', now, STORE_DOCS_VERSION, now, now,

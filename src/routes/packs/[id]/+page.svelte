@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { genreLine } from '#lib/genres.ts';
 	import Player from '#lib/components/Player.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import { formatSize, money } from '#lib/store.ts';
@@ -14,7 +15,7 @@
 <div class="top">
 	{#if p.cover}<img class="cover" src={p.cover} alt="Cover of {p.title}" width="800" height="800" />{/if}
 	<div class="info">
-		<p class="mono small muted">{kindLabel(p.kind)}{p.genre ? ` · ${p.genre}` : ''}</p>
+		<p class="mono small muted">{kindLabel(p.kind)}{p.genre ? ` · ${genreLine(p.genre, p.subgenres)}` : ''}</p>
 		<h1 class="display title">{p.title}</h1>
 		<a class="mono seller" href="/u/{p.seller.username}"><Avatar username={p.seller.username} avatarKey={p.seller.avatarKey} color={p.seller.color} size={28} /> @{p.seller.username}</a>
 		{#if p.demo}<Player variant="compact" src={p.demo.src} peaks={p.demo.peaks} durationMs={p.demo.durationMs} name="Demo" />{/if}

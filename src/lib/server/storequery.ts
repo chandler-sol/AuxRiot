@@ -1,3 +1,4 @@
+import { splitTags } from '#lib/genres.ts';
 import { buyOpen, STORE_DOCS_VERSION } from './store.ts';
 
 /** Public listing card data (store page and storefronts). Never includes private file keys. */
@@ -14,6 +15,7 @@ export interface StoreItem {
 	musicKey: string | null;
 	genre: string | null;
 	moods: string[];
+	subgenres: string[];
 	format: string | null;
 	tagged: boolean;
 	battleStatus: string;
@@ -59,7 +61,7 @@ export const withBuy = (items: StoreItem[], live: boolean, viewerId: string | nu
 
 export const ITEM_SELECT = `
 	SELECT l.id, l.battle_id, l.status, l.price_cents, l.stems_price_cents, l.stems_key IS NOT NULL AS has_stems, l.bpm, l.music_key, l.genre,
-	       l.moods, l.file_format, l.tagged, l.sold_at, l.created_at, l.seller_id,
+	       l.moods, l.subgenres, l.file_format, l.tagged, l.sold_at, l.created_at, l.seller_id,
 	       COALESCE(l.title, b.title) AS title, b.status AS battle_status, b.winner_id, b.creator_id, b.color_a, b.color_b,
 	       u.username, u.avatar_key, u.color, u.payouts_enabled AS seller_payouts, l.held_until, l.held_by, l.license_version, l.producer_signed_at,
 	       e.audio_key, e.peaks, e.duration_ms, e.slot, COALESCE(e.round, 1) AS round, COALESCE(b.rounds, 1) AS rounds,
@@ -71,7 +73,7 @@ export const ITEM_SELECT = `
 
 type Row = {
 	id: string; battle_id: string | null; status: string; price_cents: number; stems_price_cents: number | null; has_stems: number; bpm: number | null;
-	music_key: string | null; genre: string | null; moods: string; file_format: string | null; tagged: number; sold_at: number | null; created_at: number;
+	music_key: string | null; genre: string | null; moods: string; subgenres: string; file_format: string | null; tagged: number; sold_at: number | null; created_at: number;
 	seller_id: string; title: string; battle_status: string; winner_id: string | null; creator_id: string; color_a: string | null; color_b: string | null;
 	username: string; avatar_key: string | null; color: string | null; audio_key: string | null; peaks: string | null; duration_ms: number | null; slot: number | null;
 	preview_key: string | null; preview_peaks: string | null; preview_duration_ms: number | null; preview_mode: string | null;
@@ -92,6 +94,7 @@ export function toItem(r: Row): StoreItem {
 		bpm: r.bpm,
 		musicKey: r.music_key,
 		genre: r.genre,
+		subgenres: splitTags(r.subgenres),
 		moods: r.moods ? r.moods.split(',') : [],
 		format: r.file_format,
 		tagged: !!r.tagged,

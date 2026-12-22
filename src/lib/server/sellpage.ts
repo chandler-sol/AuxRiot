@@ -2,7 +2,8 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, ServerLoadEvent } from '@sveltejs/kit';
 import { getEnv } from '#lib/server/util.ts';
 import { STORE_DOCS_VERSION, buyOpen, getOrCreateListing, missingForListing, storeSettings, type ListingRow } from '#lib/server/store.ts';
-import { GENRES, KEYS, MOODS, splitSale } from '#lib/store.ts';
+import { pickGenre, splitTags } from '#lib/genres.ts';
+import { KEYS, MOODS, splitSale } from '#lib/store.ts';
 import { clean, recordAcceptance } from '#lib/server/acceptances.ts';
 import { LISTING_ITEMS, SELLER_ACCOUNT_ITEMS, RIGHTS_LABELS, type RightsSchedule } from '#lib/checklist.ts';
 
@@ -83,6 +84,7 @@ export const load = async ({ locals, params, url }: ServerLoadEvent) => {
 			bpm: listing.bpm,
 			musicKey: listing.music_key,
 			genre: listing.genre,
+			subgenres: splitTags(listing.subgenres),
 			moods: listing.moods ? listing.moods.split(',') : [],
 			rights: useDefaults ? defaults!.rights : parseRights(listing.rights_schedule),
 			credit: listing.producer_credit ?? (useDefaults ? defaults!.credit : null) ?? seller?.username ?? '',
@@ -106,7 +108,7 @@ export const load = async ({ locals, params, url }: ServerLoadEvent) => {
 			payoutsOn: !!seller?.payouts_enabled,
 			legalName: seller?.legal_name ?? ''
 		},
-		options: { genres: GENRES, keys: KEYS, moods: MOODS },
+		options: { keys: KEYS, moods: MOODS },
 		checklist: { account: SELLER_ACCOUNT_ITEMS, listing: LISTING_ITEMS, rightsLabels: RIGHTS_LABELS, licenseVersion: STORE_DOCS_VERSION }
 	};
 };
@@ -147,7 +149,7 @@ export const actions: Actions = {
 		const bpm = bpmRaw ? Math.round(Number(bpmRaw)) : null;
 		if (bpm !== null && (!Number.isFinite(bpm) || bpm < 40 || bpm > 300)) return fail(400, { error: 'BPM should be between 40 and 300.' });
 		const key = String(f.get('music_key') ?? '');
-		const genre = String(f.get('genre') ?? '');
+		const { genre, subgenres } = pickGenre(f);
 		const moods = f.getAll('moods').map(String).filter((m) => MOODS.includes(m)).slice(0, 3);
 		const now = Date.now();
 		const legalName = clean(f.get('legal_name'));
@@ -215,12 +217,12 @@ export const actions: Actions = {
 		}
 		await db
 			.prepare(
-				`UPDATE listings SET price_cents = ?, stems_price_cents = ?, bpm = ?, music_key = ?, genre = ?, moods = ?, tagged = ?, sample_disclosure = ?,
+				`UPDATE listings SET price_cents = ?, stems_price_cents = ?, bpm = ?, music_key = ?, genre = ?, subgenres = ?, moods = ?, tagged = ?, sample_disclosure = ?,
 				   producer_credit = ?, producer_entity = ?, producer_capacity = ?, rights_schedule = ?, listing_version = ?, producer_acceptance_id = ?, title = ?,
 				   producer_signature = ?, producer_signed_at = ?, license_version = ?, attested_at = ?, updated_at = ? WHERE id = ?`
 			)
 			.bind(
-				price, stems, bpm, KEYS.includes(key) ? key : null, GENRES.includes(genre) ? genre : null, moods.join(','), tagged, rights.samples ?? null,
+				price, stems, bpm, KEYS.includes(key) ? key : null, genre, subgenres, moods.join(','), tagged, rights.samples ?? null,
 				credit, entity || null, capacity, JSON.stringify(rights), version, acceptanceId, title,
 				wantsSign ? signName : stillSigned ? listing.producer_signature : null,
 				wantsSign ? now : stillSigned ? listing.producer_signed_at : null,
