@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GenrePicker from '#lib/components/GenrePicker.svelte';
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
 	import Player from '#lib/components/Player.svelte';
@@ -73,6 +74,14 @@
 			<form method="POST" action="?/unlist" use:enhance><button>Take it off to edit</button></form>
 		</div>
 	</section>
+	{#if p.status === 'listed'}
+		<form method="POST" action="?/tags" class="step" use:enhance={() => async ({ update }) => update({ reset: false })}>
+			<h2>Tags</h2>
+			<p class="small muted">Help people find it. You can change these any time without signing again.</p>
+			<GenrePicker genre={p.genre} subgenres={p.subgenres} none="Any / mixed" />
+			<button>Save tags</button>
+		</form>
+	{/if}
 {:else}
 	{#if !data.payoutsOn}<p class="note">Payouts aren't set up yet. You can build the pack now, but you need <a href="/settings/payouts">payouts</a> before it goes on the store.</p>{/if}
 
@@ -128,8 +137,8 @@
 		<div><label for="title">Pack name</label><input id="title" name="title" type="text" maxlength="80" required value={p.title} /></div>
 		<div class="two">
 			<div><label for="kind">Type</label><select id="kind" name="kind" value={p.kind}>{#each PACK_KINDS as k (k.key)}<option value={k.key}>{k.label}</option>{/each}</select></div>
-			<div><label for="genre">Genre</label><select id="genre" name="genre" value={p.genre ?? ''}><option value="">Any / mixed</option>{#each data.genres as g (g)}<option value={g}>{g}</option>{/each}</select></div>
 		</div>
+		<GenrePicker genre={p.genre} subgenres={p.subgenres} none="Any / mixed" />
 		<div><label for="contents">What's inside (one per line)</label><textarea id="contents" name="contents" rows="5" maxlength="3000" placeholder={'20 kicks\n15 snares\n10 melody loops (WAV, BPM and key in the name)\n5 synth presets (say which plugin and version they need)'}>{p.contents}</textarea></div>
 		<div><label for="description">Description (optional)</label><textarea id="description" name="description" rows="3" maxlength="1500">{p.description}</textarea></div>
 		<div>

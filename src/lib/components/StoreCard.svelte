@@ -1,13 +1,14 @@
 <script lang="ts">
 	import Player from '#lib/components/Player.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import { genreLine } from '#lib/genres.ts';
 	import { money } from '#lib/store.ts';
 	import type { StoreItem } from '#lib/server/storequery.ts';
 
 	let { item, showSeller = true }: { item: StoreItem; showSeller?: boolean } = $props();
 	const sold = $derived(item.status === 'sold');
 	const reserved = $derived(sold && !item.soldAt);
-	const meta = $derived([item.bpm ? `${item.bpm} BPM` : '', item.musicKey ?? '', item.genre ?? ''].filter(Boolean));
+	const meta = $derived([item.bpm ? `${item.bpm} BPM` : '', item.musicKey ?? '', genreLine(item.genre, item.subgenres)].filter(Boolean));
 </script>
 
 <article class="item" class:sold style:--c={item.color}>
